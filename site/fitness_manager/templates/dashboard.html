@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+<div>
+<p class="eyebrow">PRIVIRE DE ANSAMBLU</p>
+<h1>Bine ai revenit, {{ g.user.username }}!</h1>
+<p class="text-secondary">{{ 'Activitatea sălii tale, dintr-o privire.' if g.user.rol == 'ADMIN' else 'Un rezumat al activității asociate contului tău.' }}</p>
+</div>{% if g.user.rol == 'ADMIN' %}<a href="{{ url_for('main.member_form') }}" class="btn btn-primary">+ Adaugă membru</a>{% endif %}</div>
+<section class="stats-grid" aria-label="Indicatori de activitate">{% for key, value in stats.items() %}<article class="stat-card">
+<div class="stat-symbol" aria-hidden="true">{{ ['◎','↗','◈','◇'][loop.index0 % 4] }}</div>
+<p>{{ {'membri':'Total membri','antrenori':'Antrenori','abonamente':'Abonamente active','clase':'Clase viitoare','rezervari':'Rezervări confirmate','programari':'Programări viitoare'}[key] }}</p>
+<strong>{{ value }}</strong>
+<small>Date din baza de date</small>
+</article>{% endfor %}</section>
+{% if g.user.rol == 'ADMIN' %}
+<section class="surface">
+<div class="surface-heading">
+<div>
+<h2>Membri înscriși recent</h2>
+<p>Ultimele cinci înscrieri înregistrate.</p>
+</div>
+<a href="{{ url_for('main.members') }}" class="text-link">Vezi toți membrii →</a>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+<thead>
+<tr>
+<th>Membru</th>
+<th>Email</th>
+<th>Data înscrierii</th>
+<th>Acțiune</th>
+</tr>
+</thead>
+<tbody>{% for member in recent %}<tr>
+<td>
+<strong>{{ member.nume }} {{ member.prenume }}</strong>
+</td>
+<td>{{ member.email }}</td>
+<td>{{ member.data_inscriere.strftime('%d.%m.%Y') }}</td>
+<td>
+<a href="{{ url_for('main.member_form', member_id=member.id_membru) }}">Editează<span class="visually-hidden"> {{ member.nume }} {{ member.prenume }}</span>
+</a>
+</td>
+</tr>{% else %}<tr>
+<td colspan="4" class="empty-state">Încă nu există membri. Adaugă primul membru pentru a începe.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+{% else %}<section class="welcome-banner">
+<span class="pill">{{ g.user.rol }}</span>
+<h2>Locul tău pentru un stil de viață activ.</h2>
+<p>Indicatorii de mai sus aparțin profilului tău. Gestionarea programărilor și a rezervărilor va fi disponibilă într-o etapă următoare.</p>
+{% if g.user.rol == 'MEMBRU' %}<a class="btn btn-primary mt-4" href="{{ url_for('subscriptions.index') }}">Alege un abonament →</a>{% endif %}
+</section>{% endif %}
+{% endblock %}

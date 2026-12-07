@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Zona antrenorului · Fitness Manager{% endblock %}
+{% block content %}
+<div class="role-banner"><span class="pill">ANTRENOR</span><h1>Inspiră următorul progres.</h1><p>Bine ai revenit, {{ g.user.username }}. Organizează-ți timpul și antrenamentele.</p><a class="btn btn-primary" href="{{ url_for('activities.schedule') }}">Vezi programul meu →</a></div>
+{% include 'metrics.html' %}
+<div class="dashboard-split"><section class="surface p-4"><h2>Următoarele mele clase</h2>{% for item in upcoming %}<div class="event-line"><strong>{{ item.denumire }}</strong><span>{{ item.data_ora_start.strftime('%d.%m.%Y · %H:%M') }} · {{ item.durata_minute }} min</span></div>{% else %}<p class="text-secondary mt-3">Nu ai clase viitoare programate.</p>{% endfor %}<a class="text-link" href="{{ url_for('activities.classes') }}">Clase și participanți →</a></section><section class="surface p-4"><h2>Antrenamente personale</h2><p class="text-secondary">Consultă programările și marchează sesiunile încheiate sau anulate.</p><a class="btn btn-outline-secondary" href="{{ url_for('activities.appointments') }}">Gestionează programările mele</a></section></div>
+{% endblock %}

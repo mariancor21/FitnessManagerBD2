@@ -1,0 +1,3 @@
+<a class="nav-item {{ 'selected' if request.endpoint == 'activities.schedule' }}" href="{{ url_for('activities.schedule') }}">◷ Programul meu</a>
+<a class="nav-item {{ 'selected' if request.endpoint in ['activities.classes','activities.participants'] }}" href="{{ url_for('activities.classes') }}">◫ Clasele mele</a>
+<a class="nav-item {{ 'selected' if request.endpoint == 'activities.appointments' }}" href="{{ url_for('activities.appointments') }}">↗ Programările mele</a>

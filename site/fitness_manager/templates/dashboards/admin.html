@@ -1,0 +1,3 @@
+{% extends 'dashboard.html' %}
+{% block title %}Administrare · Fitness Manager{% endblock %}
+{% block content %}<div class="role-banner"><span class="pill">ADMINISTRATOR</span><p>O sală organizată. O comunitate în mișcare.</p><div class="quick-actions"><a href="{{ url_for('activities.class_form') }}">+ Creează clasă</a><a href="{{ url_for('accounts.index') }}">Gestionează conturi →</a><a href="{{ url_for('finance.reports') }}">Rapoarte și încasări →</a></div></div>{{ super() }}{% endblock %}

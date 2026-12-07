@@ -1,0 +1,17 @@
+<section class="surface expiry-panel" aria-labelledby="expiry-heading">
+  <div class="expiry-heading">
+    <div><p class="eyebrow">CONTINUITATE ÎN ANTRENAMENT</p><h2 id="expiry-heading">Abonamente care expiră curând</h2></div>
+    <span class="expiry-window">Următoarele 7 zile</span>
+  </div>
+  {% for item in expiring %}
+  <div class="expiry-item">
+    <div><strong>{{ item.denumire }}</strong>
+      {% if g.user.rol == 'ADMIN' %}<span>{{ item.nume }} {{ item.prenume }}</span>{% endif %}
+      <span>Acces până la {{ item.data_sfarsit.strftime('%d.%m.%Y') }}, exclusiv.</span>
+    </div>
+    <span class="expiry-badge {{ 'expiry-urgent' if item.zile_ramase == 1 }}">{{ 'Expiră mâine' if item.zile_ramase == 1 else 'Expiră în ' ~ item.zile_ramase ~ ' zile' }}</span>
+  </div>
+  {% else %}<p class="text-secondary">Nu există abonamente active care expiră în următoarele 7 zile.</p>{% endfor %}
+  <p class="expiry-note">Sunt afișate primele 10 abonamente, în ordinea expirării.</p>
+  <a class="btn btn-outline-secondary" href="{{ url_for('subscriptions.index') }}">{{ 'Gestionează abonamentele' if g.user.rol == 'ADMIN' else 'Vezi abonamentele mele' }} →</a>
+</section>

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Membri · Fitness Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+<div>
+<p class="eyebrow">COMUNITATEA SĂLII TALE</p>
+<h1>Membri <span class="count-badge">{{ total }}</span>
+</h1>
+<p class="text-secondary">Gestionează datele membrilor într-un singur loc.</p>
+</div>
+<a class="btn btn-primary" href="{{ url_for('main.member_form') }}">+ Adaugă membru</a>
+</div>
+<section class="surface">
+<form class="search-bar" method="get">
+<label for="q" class="visually-hidden">Caută după nume sau email</label>
+<input id="q" class="form-control" name="q" maxlength="100" value="{{ search }}" placeholder="Caută după nume sau email…">
+<button class="btn btn-dark">Caută</button>{% if search %}<a class="btn btn-outline-secondary" href="{{ url_for('main.members') }}">Resetează</a>{% endif %}</form>
+<div class="table-responsive">
+<table class="table align-middle">
+<thead>
+<tr>
+<th>Membru</th>
+<th>Contact</th>
+<th>Data nașterii</th>
+<th>Înscris la</th>
+<th>Acțiuni</th>
+</tr>
+</thead>
+<tbody>{% for member in members %}<tr>
+<td>
+<strong>{{ member.nume }} {{ member.prenume }}</strong>
+<small class="d-block text-secondary">#{{ member.id_membru }}</small>
+</td>
+<td>{{ member.email }}<small class="d-block text-secondary">{{ member.telefon or 'Fără telefon' }}</small>
+</td>
+<td>{{ member.data_nasterii.strftime('%d.%m.%Y') if member.data_nasterii else '—' }}</td>
+<td>{{ member.data_inscriere.strftime('%d.%m.%Y') }}</td>
+<td>
+<div class="d-flex gap-2">
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.member_form', member_id=member.id_membru) }}">Editează<span class="visually-hidden"> {{ member.nume }} {{ member.prenume }}</span>
+</a>
+<a class="btn btn-sm btn-outline-danger" href="{{ url_for('main.member_delete', member_id=member.id_membru) }}">Șterge<span class="visually-hidden"> {{ member.nume }} {{ member.prenume }}</span>
+</a>
+</div>
+</td>
+</tr>{% else %}<tr>
+<td colspan="5" class="empty-state">Nu există membri pentru selecția curentă.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<nav class="pagination-bar" aria-label="Paginare membri">
+<span>{{ total }} rezultate · Pagina {{ page }}</span>
+<div>{% if page > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.members', pagina=page-1, q=search) }}">← Înapoi</a>{% endif %}{% if page*20 < total %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.members', pagina=page+1, q=search) }}">Înainte →</a>{% endif %}</div>
+</nav>
+</section>
+{% endblock %}

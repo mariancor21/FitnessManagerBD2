@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}<section class="surface member-form">
+<p class="eyebrow">CONFIRMARE ȘTERGERE</p>
+<h1>Ștergi acest membru?</h1>
+<p>
+<strong>{{ member.nume }} {{ member.prenume }}</strong> · {{ member.email }}</p>
+<p>Ștergerea este definitivă. Dacă există înregistrări asociate, baza de date va bloca operația.</p>
+<form method="post" class="form-actions">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<a class="btn btn-outline-secondary" href="{{ url_for('main.members') }}">Anulează</a>
+<button class="btn btn-danger">Confirmă ștergerea</button>
+</form>
+</section>{% endblock %}

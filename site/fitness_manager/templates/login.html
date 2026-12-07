@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Autentificare · Fitness Manager{% endblock %}
+{% block content %}
+<div class="login-layout fitness-login">
+  <section class="login-story"><a class="brand" href="{{ url_for('auth.login') }}"><span class="brand-mark">FM</span> FitnessManager</a><div><p class="eyebrow">ENERGIE. DISCIPLINĂ. PROGRES.</p><h1>Un singur loc.<br>Trei moduri de<br><span>a face mișcare.</span></h1><p>Administrează sala, inspiră membrii sau construiește-ți propriul progres. Intră în spațiul tău.</p><div class="fitness-art" aria-hidden="true"><span></span><i></i><span></span></div></div><small>Fitness Manager · Comunitatea ta în mișcare</small></section>
+  <section class="login-panel"><div class="login-card"><span class="pill">ALEGE SPAȚIUL TĂU</span><h2>Intră în cont</h2><p class="text-secondary">Selectează o zonă pentru a continua.</p>
+    <div class="role-picker" aria-label="Preferință vizuală pentru autentificare">
+      {% for role,label,icon,description in [('ADMIN','Administrator','◈','Organizează sala'),('ANTRENOR','Antrenor','↗','Inspiră progresul'),('MEMBRU','Membru','◎','Antrenează-te')] %}
+      <a class="role-choice {{ 'chosen' if preference == role }}" href="{{ url_for('auth.login', profil=role) }}" data-login-role="{{ role }}" aria-controls="login-form" aria-current="{{ 'true' if preference == role else 'false' }}"><span aria-hidden="true">{{ icon }}</span><strong>{{ label }}</strong><small>{{ description }}</small></a>
+      {% endfor %}
+    </div>
+    <form method="post" id="login-form" {% if not show_form %}hidden{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="profil" value="{{ preference }}" id="visual-role">
+      <p class="login-preference" aria-live="polite" id="login-preference">{{ {'ADMIN':'Spațiul administratorului','ANTRENOR':'Spațiul antrenorului','MEMBRU':'Spațiul membrului'}.get(preference,'Autentificare securizată') }}</p>
+      <label class="form-label" for="username">Nume de utilizator</label><input class="form-control mb-3" id="username" name="username" autocomplete="username" required maxlength="50">
+      <label class="form-label" for="password">Parolă</label><div class="input-group mb-4"><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required><button class="btn btn-outline-secondary" type="button" data-toggle-password aria-controls="password" aria-pressed="false">Arată</button></div><button class="btn btn-primary w-100" type="submit">Autentificare →</button>
+    </form>
+    <p class="login-help">Selecția personalizează formularul. Accesul este stabilit de rolul real al contului. Pentru un cont nou, contactează administratorul.</p>
+  </div></section>
+</div>
+{% endblock %}

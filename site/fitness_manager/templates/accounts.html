@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Conturi · Fitness Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">ACCES LA APLICAȚIE</p><h1>Conturi</h1><p class="text-secondary">Creează conturi active asociate membrilor și antrenorilor.</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{{ url_for('accounts.create', role='MEMBRU') }}">+ Cont membru</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('accounts.create', role='ANTRENOR') }}">+ Cont antrenor</a>
+  </div>
+</div>
+<section class="surface">
+  <div class="surface-heading"><div><h2>Utilizatori înregistrați</h2><p>Cele mai recente 100 de conturi. Conturile inactive nu sunt activate automat.</p></div></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Utilizator</th><th>Email</th><th>Rol</th><th>Profil</th><th>Stare</th></tr></thead>
+      <tbody>
+        {% for account in accounts %}
+        <tr>
+          <td><strong>{{ account.username }}</strong></td><td>{{ account.email }}</td><td>{{ account.rol }}</td>
+          <td>{% if account.membru_nume %}{{ account.membru_nume }} {{ account.membru_prenume }}{% elif account.antrenor_nume %}{{ account.antrenor_nume }} {{ account.antrenor_prenume }}{% else %}—{% endif %}</td>
+          <td><span class="state-badge {{ 'state-active' if account.activ else 'state-muted' }}">{{ 'Activ' if account.activ else 'Inactiv' }}</span>{% if account.rol in ['MEMBRU','ANTRENOR'] %}<a class="d-block text-link mt-2" href="{{ url_for('accounts.edit',user_id=account.id_utilizator) }}">Administrează</a>{% endif %}</td>
+        </tr>
+        {% else %}<tr><td colspan="5" class="empty-state">Nu există conturi înregistrate.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

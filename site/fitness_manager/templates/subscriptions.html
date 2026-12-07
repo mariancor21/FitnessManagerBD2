@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Abonamente · Fitness Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">ANTRENAMENTUL ÎNCEPE AICI</p><h1>Abonamente</h1><p class="text-secondary">{{ 'Atribuie un abonament unui membru al sălii.' if g.user.rol == 'ADMIN' else 'Alege abonamentul potrivit pentru tine.' }}</p></div>
+  {% if g.user.rol == 'ADMIN' %}<a class="btn btn-primary" href="{{ url_for('subscriptions.create_plan') }}">+ Tip de abonament</a>{% endif %}
+</div>
+<div class="alert alert-info">Activarea salvează abonamentul pentru perioada aleasă. Plata nu este procesată și nu este înregistrată în această etapă.</div>
+<section class="plan-grid" aria-label="Catalog abonamente">
+  {% for plan in plans %}
+  <article class="surface plan-card">
+    <span class="pill">{{ plan.durata_zile }} ZILE</span>
+    <h2>{{ plan.denumire }}</h2><p class="plan-price">{{ '%.2f'|format(plan.pret) }} <small>RON</small></p>
+    {% if g.user.rol == 'ADMIN' %}<div class="d-flex gap-3 mb-3"><a class="text-link" href="{{ url_for('subscriptions.create_plan',plan_id=plan.id_tip) }}">Editează tipul</a><a class="text-link text-danger" href="{{ url_for('subscriptions.delete_plan',plan_id=plan.id_tip) }}">Șterge tipul</a></div>{% endif %}
+    <p class="text-secondary plan-description">{{ plan.descriere or 'Acces conform condițiilor stabilite de sala de fitness.' }}</p>
+    <form method="post" action="{{ url_for('subscriptions.choose') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="id_tip" value="{{ plan.id_tip }}">
+      {% if g.user.rol == 'ADMIN' %}
+      <label class="form-label" for="member-{{ plan.id_tip }}">Membru *</label>
+      <select class="form-select mb-3" id="member-{{ plan.id_tip }}" name="id_membru" required>
+        <option value="">Alege membrul</option>
+        {% for member in members %}<option value="{{ member.id_membru }}">{{ member.nume }} {{ member.prenume }} · {{ member.email }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <label class="form-label" for="start-{{ plan.id_tip }}">Data de început *</label>
+      <input class="form-control mb-3" id="start-{{ plan.id_tip }}" type="date" name="data_start" min="{{ today }}" value="{{ today }}" required>
+      <div class="form-check mb-3"><input class="form-check-input" id="confirm-{{ plan.id_tip }}" type="checkbox" name="confirm" value="da" required><label class="form-check-label small" for="confirm-{{ plan.id_tip }}">Confirm activarea acestui abonament, fără înregistrarea unei plăți.</label></div>
+      <button class="btn btn-primary w-100" {% if g.user.rol == 'ADMIN' and not members %}disabled{% endif %}>Activează abonamentul</button>
+    </form>
+  </article>
+  {% else %}<div class="surface empty-state">Catalogul este gol. {{ 'Adaugă primul tip de abonament folosind butonul de mai sus.' if g.user.rol == 'ADMIN' else 'Administratorul va adăuga tipurile de abonamente disponibile.' }}</div>{% endfor %}
+</section>
+<section class="surface mt-4">
+  <div class="surface-heading"><div><h2>{{ 'Abonamente înregistrate' if g.user.rol == 'ADMIN' else 'Abonamentele mele' }}</h2><p>Cele mai recente 100 de înregistrări. Data de început este inclusă, data de sfârșit este exclusă. Un abonament viitor începe la data aleasă.</p></div></div>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr>{% if g.user.rol == 'ADMIN' %}<th>Membru</th>{% endif %}<th>Abonament</th><th>Început</th><th>Sfârșit (exclusiv)</th><th>Stare</th></tr></thead>
+    <tbody>{% for item in subscriptions %}<tr>
+      {% if g.user.rol == 'ADMIN' %}<td>{{ item.nume }} {{ item.prenume }}</td>{% endif %}
+      <td><strong>{{ item.denumire }}</strong></td><td>{{ item.data_start.strftime('%d.%m.%Y') }}</td><td>{{ item.data_sfarsit.strftime('%d.%m.%Y') }}</td>
+      <td><span class="state-badge {{ 'state-active' if item.status_afisat == 'ACTIV' else 'state-muted' }}">{{ item.status_afisat }}</span></td>
+    </tr>{% else %}<tr><td colspan="{{ 5 if g.user.rol == 'ADMIN' else 4 }}" class="empty-state">Nu există abonamente înregistrate.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Cont nou · Fitness Manager{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('accounts.index') }}">← Înapoi la conturi</a>
+<div class="page-heading mt-4"><div><p class="eyebrow">{{ role }}</p><h1>Cont nou de {{ 'membru' if role == 'MEMBRU' else 'antrenor' }}</h1><p class="text-secondary">Contul devine activ la salvare. Parola se păstrează exclusiv ca hash securizat.</p></div></div>
+<form class="surface member-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Date de autentificare</h2>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6"><label class="form-label" for="username">Nume de utilizator *</label><input class="form-control" name="username" id="username" required maxlength="50" autocomplete="off" value="{{ values.get('username', '') }}"></div>
+    <div class="col-md-6"><label class="form-label" for="email">Email cont *</label><input class="form-control" name="email" id="email" type="email" required maxlength="100" value="{{ values.get('email', '') }}"></div>
+    <div class="col-md-6"><label class="form-label" for="password">Parolă nouă *</label><input class="form-control" name="password" id="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password"><small class="text-secondary">Minimum 12 caractere. Nu folosi parola PostgreSQL.</small></div>
+    <div class="col-md-6"><label class="form-label" for="password_confirm">Confirmă parola *</label><input class="form-control" name="password_confirm" id="password_confirm" type="password" required minlength="12" maxlength="256" autocomplete="new-password"></div>
+  </div>
+  <hr class="my-4">
+  <h2>Profil asociat</h2>
+  <label class="form-label mt-2" for="profile_id">Alege un profil existent sau creează unul nou</label>
+  <select class="form-select" name="profile_id" id="profile_id" data-profile-select>
+    <option value="">Creează profil nou</option>
+    {% for profile in profiles %}<option value="{{ profile.id }}" {% if values.get('profile_id')|string == profile.id|string %}selected{% endif %}>#{{ profile.id }} · {{ profile.nume }} {{ profile.prenume }} · {{ profile.email }}</option>{% endfor %}
+  </select>
+  <p class="text-secondary small mt-2">Sunt afișate doar profilurile fără cont. Profilurile legate de conturi inactive nu pot fi reutilizate aici.</p>
+  <fieldset data-new-profile>
+    <legend class="h6 mt-3">Date pentru profilul nou</legend>
+    <p class="text-secondary small">La selectarea unui profil existent, aceste câmpuri sunt ignorate. Pentru un profil nou se folosește emailul contului.</p>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="nume">Nume *</label><input class="form-control" id="nume" name="nume" maxlength="50" value="{{ values.get('nume', '') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="prenume">Prenume *</label><input class="form-control" id="prenume" name="prenume" maxlength="50" value="{{ values.get('prenume', '') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="telefon">Telefon</label><input class="form-control" type="tel" name="telefon" id="telefon" maxlength="20" value="{{ values.get('telefon', '') }}"></div>
+    </div>
+  </fieldset>
+  <div class="form-actions"><a class="btn btn-outline-secondary" href="{{ url_for('accounts.index') }}">Anulează</a><button class="btn btn-primary">Creează contul {{ role }}</button></div>
+</form>
+{% endblock %}

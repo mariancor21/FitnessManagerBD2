@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'form_fields.html' import token %}
+{% block title %}Calendar · Fitness Manager{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">FĂ LOC PENTRU PROGRES</p><h1>Calendarul antrenamentelor</h1><p class="text-secondary">{{ 'Clasele disponibile și programările tale personale.' if g.user.rol == 'MEMBRU' else 'Clasele și programările tale.' if g.user.rol == 'ANTRENOR' else 'Clasele și programările sălii.' }} Orele sunt locale, pentru România.</p></div><a class="btn btn-primary" href="{{ url_for('activities.appointment_form', zi=selected.isoformat()) }}">+ Programează un antrenament</a></div>
+<section class="surface calendar-surface" aria-label="Calendar lunar">
+  <div class="calendar-toolbar"><h2>{{ month_label }}</h2><div class="calendar-controls">
+    <a class="btn btn-outline-secondary" aria-label="Luna precedentă" href="{{ url_for('activities.calendar_view', luna=previous.isoformat()) }}">←</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('activities.calendar_view') }}">Astăzi</a>
+    <a class="btn btn-outline-secondary" aria-label="Luna următoare" href="{{ url_for('activities.calendar_view', luna=following.isoformat()) }}">→</a>
+  </div></div>
+  <p class="calendar-legend"><span>● Clasă fitness</span><span>◆ Programare personală</span> · Selectează o zi pentru detalii.</p>
+  <div class="calendar-scroll"><div class="calendar-grid">
+    {% for label in ['Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă','Duminică'] %}<div class="calendar-weekday">{{ label }}</div>{% endfor %}
+    {% for week in weeks %}{% for day in week %}
+    <a class="calendar-day {{ 'outside-month' if day.month != month.month }} {{ 'calendar-today' if day == today }} {{ 'calendar-selected' if day == selected }}" href="{{ url_for('activities.calendar_view', luna=day.replace(day=1).isoformat(), zi=day.isoformat()) }}" aria-label="{{ day.strftime('%d.%m.%Y') }}, {{ events[day]|length }} activități" {{ 'aria-current=date' if day == today }}>
+      <strong>{{ day.day }}</strong>
+      {% for event in events[day][:2] %}<span class="calendar-preview {{ event.kind }}">{{ '●' if event.kind == 'class' else '◆' }} {{ event.data_ora_start.strftime('%H:%M') }} {{ event.denumire if event.kind == 'class' else 'Personal' }}</span>{% endfor %}
+      {% if events[day]|length > 2 %}<small class="calendar-more">+{{ events[day]|length - 2 }} activități</small>{% endif %}
+      {% if events[day] %}<span class="calendar-mobile-count" aria-hidden="true">{{ events[day]|length }} <span class="calendar-count-label">activ.</span></span>{% endif %}
+    </a>
+    {% endfor %}{% endfor %}
+  </div></div>
+</section>
+<section class="surface p-4 mt-4" aria-labelledby="day-heading"><h2 id="day-heading">Programul zilei · {{ selected.strftime('%d.%m.%Y') }}</h2>
+  {% for event in events[selected] %}<article class="calendar-detail">
+    <div><span class="pill">{{ 'CLASĂ FITNESS' if event.kind == 'class' else 'ANTRENAMENT PERSONAL' }}</span><h3>{{ event.denumire if event.kind == 'class' else 'Programare personală' }}</h3><p>{{ event.data_ora_start.strftime('%H:%M') }} · {{ event.durata_minute }} minute{% if event.kind == 'class' %} · {{ event.inscrisi }} / {{ event.capacitate }} locuri ocupate{% endif %}</p></div>
+    {% if event.kind == 'class' %}
+      {% if g.user.rol == 'MEMBRU' %}
+        {% if event.rezervata %}<span class="state-badge state-active">Rezervarea ta este confirmată</span>
+        {% elif event.data_ora_start.date() >= today %}<form method="post" action="{{ url_for('activities.reserve', class_id=event.id_clasa) }}">{{ token() }}<button class="btn btn-primary" {% if event.inscrisi >= event.capacitate %}disabled{% endif %}>{{ 'Clasă completă' if event.inscrisi >= event.capacitate else 'Rezervă locul' }}</button></form>{% endif %}
+      {% else %}<a class="btn btn-outline-secondary" href="{{ url_for('activities.participants', class_id=event.id_clasa) }}">Participanți</a>{% endif %}
+    {% else %}<a class="btn btn-outline-secondary" href="{{ url_for('activities.appointments') }}">Gestionează programările</a>{% endif %}
+  </article>{% else %}<p class="text-secondary mt-3">Nu există activități în această zi. Poți planifica un antrenament personal.</p>{% endfor %}
+</section>
+{% endblock %}

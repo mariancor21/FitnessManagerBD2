@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+ :root { --background: 80 17% 96%; --foreground: 157 24% 14%; --card: 0 0% 100%; --muted: 155 9% 40%; --border: 140 12% 88%; --primary: 159 48% 29%; --accent: 86 36% 92%; color-scheme: light; }
+ .dark { --background: 160 18% 8%; --foreground: 90 16% 92%; --card: 160 17% 11%; --muted: 150 9% 65%; --border: 160 13% 22%; --primary: 157 43% 40%; --accent: 158 19% 17%; color-scheme: dark; }
+ * { @apply border-border; }
+ body { @apply m-0 bg-background text-foreground antialiased; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+ button, a, input { -webkit-tap-highlight-color: transparent; }
+ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
+ button { touch-action: manipulation; }
+ h1, h2, h3, p { overflow-wrap: anywhere; }
+}
+@layer components { .eyebrow { @apply text-[10px] font-semibold uppercase tracking-[.17em] text-primary; } }
+.orbit { position: absolute; width: 480px; height: 480px; border: 1px solid #d8ef9326; border-radius: 50%; right: -290px; bottom: -30px; box-shadow: 0 0 0 65px #d8ef9306, 0 0 0 130px #d8ef9304; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@layer components {
+ .form-select { @apply block min-h-12 w-full rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary; }
+ .action-link { @apply inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent; }
+}

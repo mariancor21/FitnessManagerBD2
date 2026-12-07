@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="text-link" href="{{ url_for('main.members') }}">← Înapoi la membri</a>
+<div class="page-heading mt-4">
+<div>
+<p class="eyebrow">DATE MEMBRU</p>
+<h1>{{ 'Editează membrul' if member_id else 'Adaugă un membru' }}</h1>
+<p class="text-secondary">Câmpurile marcate cu * sunt obligatorii.</p>
+</div>
+</div>
+<form class="surface member-form" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2>Informații personale</h2>
+<div class="row g-4 mt-1">{% for key, label, type, limit, required in [('nume','Nume','text',50,true),('prenume','Prenume','text',50,true),('email','Email','email',100,true),('telefon','Telefon','tel',20,false),('data_nasterii','Data nașterii','date',none,false),('data_inscriere','Data înscrierii','date',none,true)] %}<div class="col-md-6">
+<label class="form-label" for="{{ key }}">{{ label }}{{ ' *' if required }}</label>
+<input class="form-control" type="{{ type }}" name="{{ key }}" id="{{ key }}" value="{{ member.get(key) or '' }}" {% if limit %}maxlength="{{ limit }}"{% endif %} {% if required %}required{% endif %}>
+</div>{% endfor %}</div>
+<div class="form-actions">
+<a class="btn btn-outline-secondary" href="{{ url_for('main.members') }}">Anulează</a>
+<button class="btn btn-primary">Salvează membrul</button>
+</div>
+</form>
+{% endblock %}

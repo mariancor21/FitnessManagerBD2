@@ -1,0 +1,3 @@
+<a class="nav-item {{ 'selected' if request.endpoint == 'activities.classes' }}" href="{{ url_for('activities.classes') }}">◫ Clase și rezervări</a>
+<a class="nav-item {{ 'selected' if request.endpoint in ['activities.appointments','activities.appointment_form'] }}" href="{{ url_for('activities.appointments') }}">◷ Programările mele</a>
+<a class="nav-item {{ 'selected' if request.endpoint == 'finance.payments' }}" href="{{ url_for('finance.payments') }}">≋ Plățile mele</a>

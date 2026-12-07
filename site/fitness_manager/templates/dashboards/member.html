@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Spațiul meu · Fitness Manager{% endblock %}
+{% block content %}
+<div class="role-banner"><span class="pill">MEMBRU</span><h1>Mai aproape de obiectivul tău.</h1><p>Bine ai revenit, {{ g.user.username }}. Alege următorul pas pentru tine.</p><div class="quick-actions"><a class="btn btn-primary" href="{{ url_for('activities.classes') }}">Rezervă o clasă →</a><a href="{{ url_for('activities.appointment_form') }}">Programează un antrenament →</a></div></div>
+{% include 'metrics.html' %}
+<div class="dashboard-split"><section class="surface p-4"><h2>Abonamentul meu activ</h2>{% for item in active %}<div class="event-line"><strong>{{ item.denumire }}</strong><span>Expiră la {{ item.data_sfarsit.strftime('%d.%m.%Y') }} (dată exclusivă)</span></div>{% else %}<p class="text-secondary mt-3">Nu ai un abonament activ în acest moment.</p>{% endfor %}<a class="btn btn-outline-secondary mt-3" href="{{ url_for('subscriptions.index') }}">Abonamente și istoric</a></section><section class="surface p-4"><h2>Următoarele mele programări</h2>{% for item in upcoming %}<div class="event-line"><strong>{{ item.data_ora_start.strftime('%d.%m.%Y · %H:%M') }}</strong><span>{{ item.durata_minute }} minute de antrenament personal</span></div>{% else %}<p class="text-secondary mt-3">Nu ai programări viitoare.</p>{% endfor %}<a class="text-link" href="{{ url_for('activities.appointments') }}">Vezi programările →</a></section></div>
+{% endblock %}

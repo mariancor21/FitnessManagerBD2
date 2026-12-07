@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% from 'form_fields.html' import token %}
+{% block content %}<section class="surface member-form"><p class="eyebrow">CONFIRMARE</p><h1>{{ heading }}</h1><p>{{ detail }}</p><p>Ștergerea este definitivă. Dacă există înregistrări asociate, operația va fi blocată.</p><form method="post" class="form-actions">{{ token() }}<a class="btn btn-outline-secondary" href="{{ back }}">Renunță</a><button class="btn btn-danger">Confirmă ștergerea</button></form></section>{% endblock %}

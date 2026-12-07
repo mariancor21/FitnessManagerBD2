@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}<section class="surface error-card">
+<p class="eyebrow">FITNESS MANAGER</p>
+<h1>Nu putem finaliza cererea</h1>
+<p>{{ message }}</p>
+<a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Înapoi la început</a>
+</section>{% endblock %}

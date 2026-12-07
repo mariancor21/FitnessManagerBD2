@@ -1,0 +1,5 @@
+<a class="nav-item {{ 'selected' if request.blueprint == 'staff' }}" href="{{ url_for('staff.index') }}">↗ Antrenori</a>
+<a class="nav-item {{ 'selected' if request.endpoint in ['activities.classes','activities.class_form','activities.participants','activities.class_delete'] }}" href="{{ url_for('activities.classes') }}">◫ Clase fitness</a>
+<a class="nav-item {{ 'selected' if request.endpoint in ['activities.appointments','activities.appointment_form'] }}" href="{{ url_for('activities.appointments') }}">◷ Programări</a>
+<a class="nav-item {{ 'selected' if request.endpoint == 'finance.payments' }}" href="{{ url_for('finance.payments') }}">≋ Plăți</a>
+<a class="nav-item {{ 'selected' if request.endpoint == 'finance.reports' }}" href="{{ url_for('finance.reports') }}">▤ Rapoarte</a>

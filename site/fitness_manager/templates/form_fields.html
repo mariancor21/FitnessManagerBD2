@@ -1,0 +1,4 @@
+{% macro field(name,label,values,type='text',required=true,maxlength=none,min=none,max=none,step=none) %}
+<div class="col-md-6"><label class="form-label" for="{{ name }}">{{ label }}{{ ' *' if required else '' }}</label><input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ (values.get(name) if values.get(name) is not none else '')|string|replace(' ', 'T') if type == 'datetime-local' else (values.get(name) if values.get(name) is not none else '') }}" {% if required %}required{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if min is not none %} min="{{ min }}"{% endif %}{% if max is not none %} max="{{ max }}"{% endif %}{% if step is not none %} step="{{ step }}"{% endif %}></div>
+{% endmacro %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

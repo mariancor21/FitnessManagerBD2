@@ -1,0 +1,5 @@
+import * as Dialog from '@radix-ui/react-dialog'
+import { X } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Button } from './button'
+export function Sheet({ trigger, children, open, onOpenChange }: { trigger: ReactNode; children: ReactNode; open: boolean; onOpenChange: (value: boolean) => void }) { return <Dialog.Root open={open} onOpenChange={onOpenChange}><Dialog.Trigger asChild>{trigger}</Dialog.Trigger><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-40 bg-black/50"/><Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[min(290px,90vw)] overflow-y-auto bg-[#102f29] text-white shadow-xl"><Dialog.Title className="sr-only">Navigare principală</Dialog.Title><Dialog.Description className="sr-only">Alege o pagină din aplicație.</Dialog.Description><Dialog.Close asChild><Button variant="ghost" size="icon" className="absolute right-2 top-2 text-white hover:bg-white/10" aria-label="Închide meniul"><X size={20}/></Button></Dialog.Close>{children}</Dialog.Content></Dialog.Portal></Dialog.Root> }

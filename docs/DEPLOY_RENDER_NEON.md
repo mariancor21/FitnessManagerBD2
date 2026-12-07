@@ -78,6 +78,25 @@ Render furnizează `PORT` și redirecționează HTTP către HTTPS. Flask recunoa
 
 Intră la `/interfata/` cu `demo_admin`. În **Conturi → Cont antrenor**, alege **Creează profil nou**, introdu un nume fictiv, de exemplu Demo Antrenor, username `demo_antrenor`, email `demo-antrenor@example.com` și o parolă unică pe care o alegi tu. Repetă în **Conturi → Cont membru** cu `demo_membru` și `demo-membru@example.com`. Formularul creează profilul și contul activ într-o tranzacție și stochează numai hash-ul parolei. Păstrează accesul ADMIN pentru tine. Folosește conturile cu roluri limitate pentru prezentare.
 
+### Populare completă a unei baze Neon goale
+
+Dacă schema este deja instalată și tabelele aplicației sunt goale, poți crea dintr-o singură comandă cele trei conturi, trei membri, doi antrenori, patru clase viitoare, un tip de abonament, trei abonamente active și trei plăți fictive. Folosește procedura de mai jos înainte de crearea manuală a conturilor din pașii 1 și 4.
+
+Din rădăcina repository-ului, în Terminal pe Mac cu zsh:
+
+```zsh
+(
+  read -rs 'DATABASE_URL?Lipește URL-ul direct Neon și apasă Enter: '
+  printf '\n'
+  export DATABASE_URL
+  site/.venv/bin/python -m database.seed_neon
+)
+```
+
+Copiază URL-ul direct din dialogul **Connect** din Neon, cu **Connection pooling** dezactivat. Confirmă că numele bazei și hostname-ul afișate sunt cele ale bazei demonstrative. Scriptul cere câte o parolă cu tastare ascunsă pentru `demo_neon_admin`, `demo_neon_antrenor` și `demo_neon_membru`. Alege parole distincte de minimum 16 caractere.
+
+Scriptul salvează datele într-o singură tranzacție. O rerulare recunoaște cele trei conturi prin username, adresă, rol și profil și se oprește fără să adauge date ori să reseteze parole. Dacă identificatorii au fost editați sau baza conține alte date, scriptul refuză popularea. Clasele și abonamentele sunt datate relativ la prima rulare. În logurile Render și în variabilele de mediu nu trebuie introduse parolele conturilor demo.
+
 ## 5. Verifică online cu date fictive
 
 1. Deschide `http://<serviciu>.onrender.com/interfata/` și verifică redirecționarea la HTTPS. Confirmă că pagina se afișează și JS/CSS au status 200.

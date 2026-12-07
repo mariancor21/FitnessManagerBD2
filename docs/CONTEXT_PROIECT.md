@@ -11,7 +11,7 @@ Se păstrează funcționalitățile și datele existente. Migrarea schemei trebu
 ## Structură și pornire
 
 - `site/app.py`: punctul de intrare; `site/fitness_manager/`: aplicație Flask modulară, template-uri și fișiere statice.
-- PostgreSQL local verificat: versiunea 17.11, 12 tabele publice. Schema de referință: `database/ 01_schema.sql` (numele începe cu un spațiu).
+- PostgreSQL local verificat: versiunea 17.11, 12 tabele publice. Schema de referință: `database/01_schema.sql`.
 - Mediul virtual este `site/.venv`; configurarea locală este în `site/.env`, ignorat de Git. Nu publica secretele.
 - `Porneste Fitness Manager.command`: dublu clic în Finder pornește site-ul și browserul pe un port liber. Fereastra Terminal trebuie păstrată deschisă; Ctrl+C oprește serverul. Baza PostgreSQL trebuie să fie pornită.
 
@@ -164,3 +164,9 @@ Scriptul manual `database/init_neon.py` aplică schema de bază, indexurile și 
 Verificat pe macOS 11.7.11, Python 3.13.2, Node.js 22.23.4 și npm 10.9.9. Au trecut 359 de teste Flask cu PostgreSQL simulat, 15 teste React cu API simulat, build-ul TypeScript/Vite și validarea configurației Gunicorn. Clientul Flask a verificat servirea React și a fișierelor JS/CSS, cookie-urile securizate, HSTS, 401 și CSRF prin simularea proxy-ului HTTPS. O instanță PostgreSQL 17.11 temporară a confirmat cele 14 tabele, cele 9 indexuri FK, indexul planurilor, lipsa conturilor și refuzul reinițializării.
 
 Baza PostgreSQL a proiectului nu a fost accesată, iar publicarea, conexiunea reală la Neon și testarea în browser rămân de făcut. Pentru utilizarea publică susținută rămâne limitarea încercărilor de autentificare și a înscrierilor publice. Fișierele noi și cele existente care încă apar ca neurmărite trebuie revizuite și adăugate înainte de push.
+
+## Date demonstrative pentru Neon
+
+Utilizatorul a confirmat că schema din `neondb` este instalată și tabelele sunt goale. Scriptul manual `python -m database.seed_neon` adaugă trei membri, doi antrenori, patru clase viitoare, un tip de abonament, trei abonamente și trei plăți. Creează câte un cont activ ADMIN, ANTRENOR și MEMBRU, cu parole citite interactiv și hash-uite cu scrypt. Rerularea păstrează datele și parolele existente. Scriptul refuză o bază cu alte date de aplicație și nu face parte din build-ul sau pornirea Render.
+
+Verificat pe PostgreSQL temporar și izolat: inserare, rerulare fără duplicate, refuzul unei baze cu date și rollback după o eroare indusă. Autentificarea prin API și accesul în funcție de rol au trecut pentru toate cele trei conturi, folosind configurația Flask de producție cu proxy HTTPS simulat. Au trecut și 359 de teste Flask cu PostgreSQL simulat și 15 teste React cu API simulat. Neon și baza PostgreSQL a proiectului nu au fost accesate pentru această etapă. Comanda de populare este în [ghidul Render și Neon](DEPLOY_RENDER_NEON.md#populare-completă-a-unei-baze-neon-goale).

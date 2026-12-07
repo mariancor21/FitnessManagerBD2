@@ -8,7 +8,7 @@ Pentru instalarea online și configurarea conturilor demonstrative, urmează [gh
 
 ```text
 database/
-  ␠01_schema.sql         # numele real începe cu un spațiu
+  01_schema.sql
   02_indexuri.sql
   03_date_test.sql
   04_verificari.sql
@@ -36,7 +36,7 @@ site/
 
 ## Schema existentă
 
-Fișierul original este [`database/ 01_schema.sql`](<database/ 01_schema.sql>). Aplicația nu execută acest script, nu creează tabele și nu aplică migrări.
+Schema de bază este în [`database/01_schema.sql`](database/01_schema.sql). Aplicația nu execută acest script, nu creează tabele și nu aplică migrări.
 
 Schema de bază are 12 tabele: `membri`, `antrenori`, `roluri`, `specializari`, `tipuri_abonamente`, `abonamente`, `antrenori_specializari`, `clase_fitness`, `plati`, `programari_personale`, `rezervari_clase`, `utilizatori`. Migrarea [`05_planuri_antrenament.sql`](database/05_planuri_antrenament.sql) adaugă `planuri_antrenament` și `exercitii_plan`. Pentru o bază nouă sau o copie de test, aplică migrarea după schema de bază, cu un cont PostgreSQL care poate crea tabele în schema `public`.
 

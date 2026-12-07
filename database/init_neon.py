@@ -7,12 +7,13 @@ from pathlib import Path
 
 import click
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'site'))
 from fitness_manager.db import neon_host, neon_tls
 
 SQL_DIR = Path(__file__).resolve().parent
-SCHEMA_FILES = (' 01_schema.sql', '02_indexuri.sql', '05_planuri_antrenament.sql')
+SCHEMA_FILES = ('01_schema.sql', '02_indexuri.sql', '05_planuri_antrenament.sql')
 
 
 def install_schema(db):
@@ -34,8 +35,7 @@ def install_schema(db):
             db.execute(sql)
 
 
-@click.command()
-def main():
+def neon_target():
     url = os.getenv('DATABASE_URL')
     if not url:
         raise click.ClickException('Setează DATABASE_URL cu URL-ul direct Neon.')
@@ -45,8 +45,21 @@ def main():
         raise click.ClickException(str(error)) from None
     if host.split('.', 1)[0].endswith('-pooler'):
         raise click.ClickException('Pentru inițializare folosește URL-ul direct din Neon, cu pooling dezactivat.')
+    params = conninfo_to_dict(url)
+    if not params.get('user') or not params.get('password'):
+        raise click.ClickException('DATABASE_URL trebuie să includă utilizatorul și parola Neon.')
+    if os.getenv('PGHOSTADDR') or os.getenv('PGSERVICE'):
+        raise click.ClickException('Elimină PGHOSTADDR și PGSERVICE înainte de inițializare.')
+    return url, host, params.get('port') or '5432'
+
+
+@click.command()
+def main():
+    url, host, port = neon_target()
     try:
-        with psycopg.connect(url, connect_timeout=15, **neon_tls()) as db:
+        with psycopg.connect(
+            url, autocommit=True, connect_timeout=15, port=port, **neon_tls()
+        ) as db:
             database = db.info.dbname
             click.confirm(f'Inițializezi schema public în baza {database!r} de pe {host}?', abort=True)
             install_schema(db)

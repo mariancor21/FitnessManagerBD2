@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'site'))
 from fitness_manager.db import neon_host, neon_tls
 
 SQL_DIR = Path(__file__).resolve().parent
-SCHEMA_FILES = ('01_schema.sql', '02_indexuri.sql', '05_planuri_antrenament.sql')
+SCHEMA_FILES = ('01_schema.sql', '02_indexuri.sql', '05_planuri_antrenament.sql', '06_verificare_email.sql', '07_inventar_inghetari.sql')
 
 
 def install_schema(db):

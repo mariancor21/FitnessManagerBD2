@@ -27,6 +27,8 @@ def setup_db(db, role='ADMIN', *, linked=False, duplicate=False,
             result.fetchone.return_value = {'id': 7}
         elif query.startswith('INSERT INTO public.utilizatori') and duplicate:
             raise psycopg.errors.UniqueViolation()
+        elif query.startswith('INSERT INTO public.utilizatori'):
+            result.fetchone.return_value = {'id_utilizator': 19}
         elif 'FROM public.tipuri_abonamente WHERE id_tip=' in query:
             result.fetchone.return_value = None if missing_plan else {'id_tip': 3, 'durata_zile': 30}
         elif query.startswith('SELECT id_abonament'):
@@ -87,7 +89,7 @@ def test_create_account_with_correct_profile(client, db, role, existing):
         assert ('public.membri' if role == 'MEMBRU' else 'public.antrenori') in profile_inserts[0].args[0]
     account_insert = next(c for c in inserts if 'INSERT INTO public.utilizatori' in c.args[0])
     params = account_insert.args[1]
-    assert params[3:] == ((7, None, True, role) if role == 'MEMBRU' else (None, 7, True, role))
+    assert params[3:] == ((7, None, True, False, role) if role == 'MEMBRU' else (None, 7, True, False, role))
     assert params[2].startswith('scrypt:')
     assert check_password_hash(params[2], 'a-new-test-password')
     db.commit.assert_called_once()

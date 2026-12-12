@@ -13,6 +13,7 @@ database/
   03_date_test.sql
   04_verificari.sql
   05_planuri_antrenament.sql
+  06_verificare_email.sql  # înscriere, tokenuri și limite de cereri
 docs/                    # diagrama ERD
 site/
   app.py                 # punct de intrare Flask
@@ -34,7 +35,22 @@ site/
   tests/                 # teste izolate, fără baza reală
 ```
 
+## Cont personal și e-mail
+
+Un coleg poate crea un cont MEMBRU, confirma e-mailul și se poate conecta prin e-mail sau username. Extensia necesită migrarea 06 și un expeditor HTTPS configurat. [Configurare Google MailApp sau Resend, testare și publicare](docs/CONTURI_SI_EMAIL.md).
+
+[Inventar, profil, înghețare directă și publicarea migrării 07](docs/EXTENSII_07.md)
+
+## Materiale pentru predare
+
+- [Documentația academică în Word](docs/Fitness_Manager_BDII.docx)
+- [Prezentarea pentru profesor, 13 slide-uri editabile](docs/Fitness_Manager_BDII.pptx)
+- [Scenariul de 8 minute și 30 de secunde și comenzile pentru repetiție](docs/SCENARIU_PREZENTARE.md)
+- [Program de pornire cu PostgreSQL temporar și date fictive](docs/demonstratie_temporara.py)
+
 ## Schema existentă
+
+[Etapa 1 BDII — modelul relațional, normalizarea și verificările SQL](docs/ETAPA_1_MODELARE.md) · [Diagrama ER cu 18 tabele](docs/model_relational.svg)
 
 Schema de bază este în [`database/01_schema.sql`](database/01_schema.sql). Aplicația nu execută acest script, nu creează tabele și nu aplică migrări.
 
@@ -69,17 +85,18 @@ Configurarea verifică existența URL-ului și o cheie de minimum 32 de caracter
 
 ## Pornire
 
-Pe macOS, după instalare, dă dublu clic în Finder pe `Porneste Fitness Manager.command` din rădăcina proiectului. Scriptul compilează frontend-ul și deschide interfața React la `/interfata/`, pe un port liber. Necesită Node.js, npm și dependențele instalate cu `npm ci --prefix frontend`. Autentificarea folosește username-ul și parola contului real; rolul este identificat automat. În Terminal este afișată și adresa `/autentificare` pentru interfața Flask clasică. Nu trebuie să introduci comenzi. Lasă fereastra de pornire deschisă; pentru oprire apasă `Ctrl+C` în ea. PostgreSQL trebuie să fie pornit pentru operațiile cu date.
-
-Din `site/`, cu mediul virtual activ:
+După instalarea backend-ului și configurarea bazei de date, rulează din rădăcina unei clone curate:
 
 ```bash
-flask --app app run
+npm ci --include=dev --prefix frontend
+npm run build --prefix frontend
+cd site
+.venv/bin/python -m flask --app app run --host 127.0.0.1
 ```
 
-Deschide <http://127.0.0.1:5000/autentificare>. Nu este necesar și nu este recomandat modul debug pentru utilizare obișnuită. Pagina de login se poate afișa fără un cont; autentificarea necesită un cont activ creat explicit.
+Deschide <http://127.0.0.1:5000/interfata/> pentru React sau <http://127.0.0.1:5000/autentificare> pentru interfața Flask clasică. Autentificarea necesită un cont activ. Pe macOS, copiile care includ fișierul local `Porneste Fitness Manager.command` oferă și pornirea din Finder. Pentru prezentarea cu conturi fictive, urmează [scenariul demonstrației](docs/SCENARIU_PREZENTARE.md).
 
-Serverul Flask este pentru dezvoltare locală. Pentru publicare sunt necesare server WSGI, HTTPS, `SESSION_COOKIE_SECURE=true`, protecție împotriva încercărilor repetate de autentificare la reverse proxy și configurarea drepturilor PostgreSQL. Această etapă nu include publicare sau infrastructură de producție. Bootstrap este încărcat de la jsDelivr cu verificare SRI; necesită internet, iar stilurile proprii sunt locale.
+Serverul Flask este pentru dezvoltare locală. Pentru publicare sunt necesare server WSGI, HTTPS, `SESSION_COOKIE_SECURE=true`, protecție împotriva încercărilor repetate de autentificare la reverse proxy și configurarea drepturilor PostgreSQL. Configurația serviciului publicat este în [render.yaml](render.yaml). Bootstrap este încărcat de la jsDelivr cu verificare SRI; necesită internet, iar stilurile proprii sunt locale.
 
 ## Crearea explicită a unui cont — scrie în baza de date
 
@@ -111,7 +128,7 @@ După autentificare ca ADMIN, deschide **Conturi** și apasă **+ Cont membru** 
 
 Profilul și contul se salvează într-o singură tranzacție: un conflict de username/email anulează și profilul nou. Parolele sunt hash-uite cu `scrypt`, nu sunt afișate în lista conturilor și nu sunt repopulate în formular la eroare.
 
-În interfața React, de pe pagina de autentificare se poate alege **Creează cont de membru** sau **Creează cont de antrenor**. Cererea creează un profil nou și un cont inactiv cu rolul ales dintre cele două disponibile. Administratorul deschide **Conturi**, selectează starea **Inactive**, caută după username sau email și apasă **Activează** în dreptul contului. Lista React afișează 20 de conturi pe pagină și poate fi filtrată și după rol. Conturile dezactivate anterior apar tot ca inactive. Pentru un profil existent, administratorul asociază explicit contul.
+În pagina publică, **Creează cont de membru** deschide înscrierea cu verificare prin e-mail. Administratorul creează conturile de antrenor din **Conturi**. Lista poate fi filtrată după rol, stare, username sau e-mail și arată când un membru așteaptă confirmarea adresei. Profilurile existente se asociază explicit de către administrator.
 
 ## Alegerea abonamentelor
 
@@ -169,7 +186,7 @@ Sesiunile semnate expiră după două ore de inactivitate. Parola nu este inclus
 
 **Autentificare:** pagina are trei carduri: Administrator, Antrenor și Membru. Selectarea dezvăluie formularul și personalizează prezentarea. Linkurile funcționează și fără JavaScript. Selecția `profil` este o preferință vizuală; backend-ul ignoră orice rol pretins de formular sau cookie și încarcă rolul real din PostgreSQL. De exemplu, selectarea Administrator cu credențiale MEMBRU deschide interfața MEMBRU, iar `/conturi` rămâne interzis.
 
-**ADMIN:** dashboard cu indicatorii sălii, membri recenți și scurtături. Meniul oferă Membri, Antrenori, Conturi, Abonamente, Clase fitness, Programări, Plăți și Rapoarte. CRUD-ul antrenorilor include data angajării și salariul opțional, accesibile exclusiv ADMIN. Administrarea conturilor standard permite schimbarea username-ului/emailului și activarea/dezactivarea. Rolul și profilul nu se schimbă prin formular; conturile demonstrative și cele ADMIN nu se modifică aici. Dezactivarea revocă accesul sesiunii la următoarea cerere. Nu există încă resetare de parolă în interfață.
+**ADMIN:** dashboard cu indicatorii sălii, membri recenți și scurtături. Meniul oferă Membri, Antrenori, Conturi, Abonamente, Clase fitness, Programări, Plăți și Rapoarte. CRUD-ul antrenorilor include data angajării și salariul opțional, accesibile exclusiv ADMIN. Administrarea conturilor standard permite schimbarea username-ului/emailului și activarea/dezactivarea. Rolul și profilul nu se schimbă prin formular; conturile demonstrative și cele ADMIN nu se modifică aici. Dezactivarea revocă accesul sesiunii la următoarea cerere. Pagina de autentificare oferă resetare prin e-mail pentru adresele verificate.
 
 **ANTRENOR:** dashboard în nuanțe albastre, cu indicatori proprii și următoarele clase. Programul meu reunește clasele și programările de astăzi înainte, ordonate cronologic. Clasele mele oferă lista participanților (nume, prenume, status), fără contactele sau profilurile complete ale membrilor. Programările mele permit anularea sau finalizarea propriilor sesiuni. Finalizarea este permisă numai după sfârșitul intervalului. Nu există acces la salarii, conturi, rapoarte, lista generală a membrilor sau datele altor antrenori.
 
@@ -232,9 +249,17 @@ Pentru noul flux, pe o bază de test aprobată:
 
 Testele automate acoperă matricea de acces GET/POST pe cele trei roluri, rolul real după selectarea unui card diferit, izolarea interogărilor, protecția CSRF, rezervări fără locuri/duplicate, suprapuneri, tranziții de status, refuzul operațiilor pe alte profiluri, protejarea relațiilor și exportul CSV. Folosesc conexiuni simulate; nu demonstrează comportamentul concurent pe un server PostgreSQL real și nu înlocuiesc verificarea vizuală în browser. Nici testele, nici importarea aplicației nu populează baza reală.
 
+## Etapa 4 BDII — indexuri și performanță
+
+Studiul compară istoricul abonamentelor și încasările lunare pe 288.000 de abonamente și 288.000 de plăți fictive. Experimentul pornește un cluster PostgreSQL temporar și se reproduce independent de aplicație și Neon.
+
+- [Raport academic, rezultate și instrucțiuni](docs/ETAPA_4_PERFORMANTA.md)
+- [Planurile EXPLAIN ANALYZE în format JSON](docs/dovezi/etapa4_planuri.json)
+- [Scripturile SQL și programul de reproducere](database/benchmark/)
+
 ## Etape următoare
 
-Indexurile și verificările SQL se află deja în `database/`. Testele de încărcare, exporturile PDF/Excel, resetarea parolelor și documentația/prezentarea finală rămân pentru etapele următoare. Cele 12 tabele nu au fost modificate.
+Testele de încărcare concurentă și exporturile PDF/Excel sunt posibile extinderi. Proiectul livrat exportă rapoartele în CSV.
 
 ## Calendar interactiv
 
@@ -252,6 +277,6 @@ Nu este necesară modificarea bazei de date: calendarul folosește `clase_fitnes
 
 Interfața din [`frontend/`](frontend/README.md) folosește `/api/v1`, sesiunea Flask și CSRF. Include dashboard real, grafice Recharts, căutare și filtrare membri, istoric, formulare pentru membri/antrenori/conturi/clase, specializări, abonamente, evidență plăți, calendar, rezervări, programări, rapoarte și exporturi CSV. Notificările din aplicație sunt calculate din expirări și programări, fără tabele noi.
 
-Pornește prin `Porneste Fitness Manager.command`. Pentru un cont real de membru, autentifică-te ca ADMIN și deschide **Conturi → Cont membru**. Crearea unui profil prin pagina Membri nu creează automat accesul. Datele demonstrative și alegerea rolului din prototip nu mai sunt folosite.
+Urmează pașii din secțiunea Pornire. Pentru un cont real de membru, autentifică-te ca ADMIN și deschide **Conturi → Cont membru**. Crearea unui profil prin pagina Membri nu creează automat accesul. Datele demonstrative și alegerea rolului din prototip nu mai sunt folosite.
 
-Validare: 344 teste Flask cu PostgreSQL simulat și 8 teste React cu API simulat. Interogările principale de citire au fost executate separat pe PostgreSQL local, în tranzacții read-only; login-ul cu parole reale, scrierile și concurența nu au fost verificate pe baza reală. Nu s-au schimbat schema sau datele existente în timpul verificărilor. Verificarea vizuală rămâne necesară. Detalii de pornire, limite și compatibilitate în README-ul frontend-ului.
+Validare istorică înainte de etapa 6: 344 teste Flask cu PostgreSQL simulat și 8 teste React cu API simulat. Interogările principale de citire au fost executate separat pe PostgreSQL local, în tranzacții read-only; login-ul cu parole reale, scrierile și concurența nu au fost verificate pe baza reală. Nu s-au schimbat schema sau datele existente în timpul verificărilor. Verificarea vizuală rămâne necesară. Detalii de pornire, limite și compatibilitate în README-ul frontend-ului.

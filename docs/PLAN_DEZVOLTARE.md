@@ -1,5 +1,13 @@
 # FitnessManagerBD2: analiză și etape
 
+## Etapa academică 1 BDII — finalizată la 10 decembrie 2026
+
+[Documentația modelului](ETAPA_1_MODELARE.md) explică relațiile și normalizarea, iar [diagrama ER](model_relational.svg) prezintă cele 14 tabele. [Verificatorul SQL](../database/04_verificari.sql) și cele patru exemple au fost executate pe PostgreSQL 17.11 izolat.
+
+## Etapa academică 4 BDII — finalizată la 10 decembrie 2026
+
+[Raportul de performanță](ETAPA_4_PERFORMANTA.md) documentează cele două interogări ale aplicației, cele trei configurații și comparația pe date identice. [Scripturile](../database/benchmark/) reproduc experimentul, iar [dovezile JSON](dovezi/etapa4_planuri.json) conțin cele 30 de planuri măsurate. Numerotarea etapelor de dezvoltare de mai jos aparține planului intern.
+
 ## Starea verificată la 4 noiembrie 2026
 
 Aplicație Flask modulară, PostgreSQL 17.11 local. Verificarea bazei a folosit o tranzacție doar de citire: 12 tabele publice și coloanele abonamentelor corespund schemei analizate. Nu reprezintă un audit complet al calității datelor.

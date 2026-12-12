@@ -25,6 +25,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { Feedback } from "@/components/dashboard/shared";
 import { api, session, type User } from "@/lib/api";
 import { Dashboard, NotificationPage, Reports } from "@/features/Dashboard";
+import { EmailAccess, isEmailRoute } from "@/features/EmailAccess";
+import { Inventory, Profile } from "@/features/Gym";
 import { EntityForm } from "@/features/Forms";
 import { ExistingWorkoutPlan, WorkoutEditor, WorkoutPlans } from "@/features/Workouts";
 import {
@@ -46,6 +48,8 @@ const roles = {
   MEMBRU: "Membru",
 };
 const navigation = [
+  { path: "/inventar", label: "Inventar", icon: Dumbbell, roles: ["ADMIN","ANTRENOR"] },
+  { path: "/profil", label: "Profilul meu", icon: Users, roles: ["MEMBRU"] },
   {
     path: "/dashboard",
     label: "Privire de ansamblu",
@@ -137,7 +141,7 @@ function Login({
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [registrationRole, setRegistrationRole] = useState<"membru" | "antrenor" | null>(null);
+  const [registering, setRegistering] = useState(window.location.hash === "#/inscriere");
   const [success, setSuccess] = useState("");
   async function registerAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -150,11 +154,11 @@ function Login({
     try {
       await session();
       const result = await api(
-        registrationRole === "antrenor" ? "/inscriere/antrenor" : "/inscriere",
+        "/inscriere",
         values,
       );
       setSuccess(result.messages.map((message) => message.text).join(" "));
-      setRegistrationRole(null);
+      setRegistering(false);
     } catch (reason) {
       setError((reason as Error).message);
     } finally {
@@ -220,11 +224,11 @@ function Login({
           <div className="ml-auto">{themeButton}</div>
         </div>
         <div className="m-auto w-full max-w-sm py-12">
-          {registrationRole ? (
+          {registering ? (
             <>
-              <h1 className="text-4xl font-semibold tracking-tight">Creează cont de {registrationRole}</h1>
+              <h1 className="text-4xl font-semibold tracking-tight">Creează cont de membru</h1>
               <p className="my-5 text-sm leading-6 text-muted">
-                Te poți conecta după ce administratorul aprobă cererea. Dacă ai deja un profil la sală, contactează administratorul pentru acces.
+                Vei primi prin e-mail un link pentru confirmarea adresei. Dacă ai deja un profil la sală, contactează administratorul pentru acces.
               </p>
               <form onSubmit={registerAccount} className="space-y-4">
                 {[
@@ -248,7 +252,7 @@ function Login({
               </form>
               <Button variant="outline" className="mt-4 w-full" disabled={busy} onClick={() => {
                 setError("");
-                setRegistrationRole(null);
+                setRegistering(false);
               }}>Înapoi la autentificare</Button>
             </>
           ) : (
@@ -268,14 +272,14 @@ function Login({
                     htmlFor="username"
                     className="mb-2 block text-sm font-medium"
                   >
-                    Nume de utilizator
+                    Nume de utilizator sau e-mail
                   </label>
                   <Input
                     id="username"
                     name="username"
                     autoComplete="username"
                     required
-                    maxLength={50}
+                    maxLength={100}
                   />
                 </div>
                 <div>
@@ -308,15 +312,13 @@ function Login({
                 </Button>
               </form>
               <div className="mt-4 grid gap-3">
-                {(["membru", "antrenor"] as const).map((role) => (
-                  <Button key={role} variant="outline" disabled={busy} onClick={() => {
-                    setError("");
-                    setSuccess("");
-                    setRegistrationRole(role);
-                  }}>
-                    Creează cont de {role}
-                  </Button>
-                ))}
+                <Button variant="outline" disabled={busy} onClick={() => {
+                  setError("");
+                  setSuccess("");
+                  setRegistering(true);
+                }}>Creează cont de membru</Button>
+                <a className="underline" href="#/resetare/solicita">Am uitat parola</a>
+                <a className="underline" href="#/confirmare/solicita">Retrimite e-mailul de verificare</a>
               </div>
             </>
           )}
@@ -391,6 +393,7 @@ function AppContent() {
         <Feedback loading={starting} error={startError} retry={restore} />
       </main>
     );
+  if (isEmailRoute(path)) return <EmailAccess key={route} path={path} query={query} />;
   if (!user)
     return (
       <Login
@@ -441,6 +444,8 @@ function AppContent() {
     } />;
   else if (path === "/membri") content = <Members {...props} query={query} />;
   else if (path === "/antrenori") content = <Trainers {...props} />;
+  else if (path === "/profil") content = <Profile />;
+  else if (path === "/inventar") content = <Inventory admin={user.rol === "ADMIN"} />;
   else if (path === "/abonamente") content = <Subscriptions {...props} />;
   else if (path === "/plati") content = <Payments {...props} />;
   else if (path === "/clase") content = <Classes {...props} />;
@@ -455,9 +460,9 @@ function AppContent() {
     setLogoutBusy(true);
     try {
       await api("/logout", new URLSearchParams());
+      go("/dashboard");
       setUser(null);
       await session();
-      go("/dashboard");
     } catch (reason) {
       setMessage((reason as Error).message);
     } finally {

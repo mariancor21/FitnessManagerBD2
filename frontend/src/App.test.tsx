@@ -58,8 +58,8 @@ beforeEach(() => {
         currentUser = member;
         return response({});
       }
-      if (path.endsWith("/inscriere") || path.endsWith("/inscriere/antrenor"))
-        return response({}, 201, [{ category: "success", text: "Cererea a fost trimisă." }]);
+      if (path.endsWith("/inscriere") || path.includes("/confirmare") || path.includes("/resetare"))
+        return response({}, 202, [{ category: "success", text: "Cererea a fost trimisă." }]);
       if (path.endsWith("/logout")) {
         currentUser = null;
         return response({});
@@ -148,11 +148,11 @@ describe("Aplicația conectată la Flask", () => {
 
   it.each([
     ["membru", "/inscriere"],
-    ["antrenor", "/inscriere/antrenor"],
   ])("trimite cererea de %s cu CSRF și revine la autentificare", async (role, endpoint) => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole("button", { name: `Creează cont de ${role}` }));
+    expect(screen.queryByText("Creează cont de antrenor")).toBeNull();
     await user.type(screen.getByLabelText("Nume", { exact: true }), "Exemplu");
     await user.type(screen.getByLabelText("Prenume"), "Membru");
     await user.type(screen.getByLabelText("Email"), "nou@example.com");
@@ -169,13 +169,41 @@ describe("Aplicația conectată la Flask", () => {
     expect(form.has("role")).toBe(false);
   });
 
+  it.each(["confirmare", "resetare"])("deschide linkul de %s fără a-l consuma la încărcare", async (purpose) => {
+    window.history.replaceState(null, "", "/interfata/#/" + purpose + "?token=valoare-test");
+    const user = userEvent.setup();
+    render(<App />);
+    const reset = purpose === "resetare";
+    await user.type(await screen.findByLabelText(reset ? "Parolă nouă" : "Parola contului"), "parola-de-test-12");
+    expect(window.location.hash).not.toContain("token");
+    expect(requests.some(r => r.path.endsWith("/" + purpose))).toBe(false);
+    if (reset) await user.type(screen.getByLabelText("Confirmă parola nouă"), "parola-de-test-12");
+    await user.click(screen.getByRole("button", { name: reset ? "Salvează parola" : "Confirmă adresa" }));
+    await screen.findByRole("status");
+    const sent = requests.find(r => r.path.endsWith("/" + purpose))!;
+    expect((sent.init?.body as URLSearchParams).get("token")).toBe("valoare-test");
+    expect(new Headers(sent.init?.headers).get("X-CSRFToken")).toBe("token-test");
+  });
+
+  it.each([["Am uitat parola", "resetare"], ["Retrimite e-mailul de verificare", "confirmare"]])(
+    "%s solicită un mesaj pentru adresa introdusă", async (label, purpose) => {
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(await screen.findByRole("link", { name: label }));
+      await user.type(await screen.findByLabelText("E-mail"), "coleg@example.test");
+      await user.click(screen.getByRole("button", { name: "Trimite e-mailul" }));
+      await screen.findByRole("status");
+      const sent = requests.find(r => r.path.endsWith("/" + purpose + "/solicita"))!;
+      expect((sent.init?.body as URLSearchParams).get("email")).toBe("coleg@example.test");
+    });
+
   it("autentifică un cont real prin CSRF și folosește rolul primit de la server", async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole("button", { name: "Conectează-te" });
     expect(screen.queryByText("MOD DEMONSTRATIV")).toBeNull();
     await user.type(
-      screen.getByRole("textbox", { name: "Nume de utilizator" }),
+      screen.getByRole("textbox", { name: "Nume de utilizator sau e-mail" }),
       "membru_test",
     );
     await user.type(screen.getByLabelText("Parolă"), "parola-doar-pentru-test");

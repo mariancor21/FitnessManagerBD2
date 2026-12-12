@@ -18,7 +18,7 @@ TABLES = (
     'membri', 'antrenori', 'specializari', 'antrenori_specializari',
     'tipuri_abonamente', 'abonamente', 'plati', 'clase_fitness',
     'rezervari_clase', 'programari_personale', 'utilizatori',
-    'planuri_antrenament', 'exercitii_plan',
+    'planuri_antrenament', 'exercitii_plan', 'echipamente', 'mentenanta', 'inghetari',
 )
 
 

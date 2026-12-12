@@ -1,3 +1,4 @@
+import { Profile } from "./Gym";
 import { useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -231,6 +232,7 @@ export function MemberHistory({ path, go }: { path: string; go: Props["go"] }) {
           Membru din {dateLabel(data.member.data_inscriere)}
         </p>
       </Card>
+      <Profile memberId={path.split("/")[2]} />
       <Notice>
         Istoric de abonamente, plăți, rezervări și programări. Listele afișează
         cele mai recente 100 de abonamente și câte 200 de înregistrări pentru
@@ -803,8 +805,8 @@ export function Accounts({ go, notify, query }: Props & { query: string }) {
         Fiecare persoană se conectează cu username-ul și parola contului
         propriu. Rolul este stabilit în backend. Crearea unui profil de membru
         sau antrenor nu creează automat contul.
-        Pentru a aproba un cont, selectează starea Inactive, caută după username
-        și apasă „Activează” în dreptul contului.
+        Înscrierile publice se activează prin e-mail. Pentru celelalte conturi inactive,
+        folosește butonul „Activează”.
       </Notice>
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
         event.preventDefault();
@@ -855,7 +857,8 @@ export function Accounts({ go, notify, query }: Props & { query: string }) {
           actions={(row) =>
             ["MEMBRU", "ANTRENOR"].includes(String(row.rol)) ? (
               <div className="flex flex-wrap gap-2">
-                {row.activ === false && (
+                {row.asteapta_email && <span>Așteaptă confirmarea e-mailului</span>}
+                {row.activ === false && !row.asteapta_email && (
                   <Button
                     aria-label={`Activează contul ${row.username}`}
                     disabled={command.busy}

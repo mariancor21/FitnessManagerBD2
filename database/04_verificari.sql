@@ -1,7 +1,7 @@
 -- Fitness Manager – Baze de Date II
 -- Executați în DBeaver, pe conexiunea la baza fitness_manager.
 -- Scriptul doar citește baza: nu creează și nu modifică obiecte sau date.
--- Rezultatele pot include scheme diferite de public.
+-- Inventarul vizează schema public a aplicației.
 
 BEGIN TRANSACTION READ ONLY;
 
@@ -10,11 +10,11 @@ SELECT current_database() AS baza_de_date,
        current_schema() AS schema_curenta,
        version() AS versiune_postgresql;
 
--- 2. Tabelele utilizatorului. Verificați prezența celor 12 tabele așteptate.
+-- 2. Inventarul tabelelor publice. Secțiunea 6 verifică explicit cele 18 nume așteptate.
 SELECT table_schema, table_name
 FROM information_schema.tables
 WHERE table_type = 'BASE TABLE'
-  AND table_schema NOT IN ('pg_catalog', 'information_schema')
+  AND table_schema = 'public'
 ORDER BY table_schema, table_name;
 
 -- 3. Coloanele reale: tipuri, valori implicite, NULL și identity.
@@ -23,7 +23,7 @@ SELECT table_schema, table_name, ordinal_position, column_name,
        numeric_precision, numeric_scale, is_nullable, column_default,
        is_identity, identity_generation, is_generated, generation_expression
 FROM information_schema.columns
-WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+WHERE table_schema = 'public'
 ORDER BY table_schema, table_name, ordinal_position;
 
 -- 4. Constrângerile reale, inclusiv PK, FK, UNIQUE, CHECK și EXCLUDE.
@@ -36,7 +36,7 @@ SELECT n.nspname AS schema_tabelului,
 FROM pg_constraint AS c
 JOIN pg_class AS t ON t.oid = c.conrelid
 JOIN pg_namespace AS n ON n.oid = t.relnamespace
-WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+WHERE n.nspname = 'public'
 ORDER BY n.nspname, t.relname, c.conname;
 
 -- 5. Indexurile existente: verificați-le înainte de a adăuga indexuri noi.
@@ -49,46 +49,43 @@ JOIN pg_namespace AS n ON n.nspname = p.schemaname
 JOIN pg_class AS idx ON idx.relnamespace = n.oid
                        AND idx.relname = p.indexname
 JOIN pg_index AS i ON i.indexrelid = idx.oid
-WHERE p.schemaname NOT IN ('pg_catalog', 'information_schema')
+WHERE p.schemaname = 'public'
 ORDER BY p.schemaname, p.tablename, p.indexname;
 
--- 6. Număr exact de rânduri pentru fiecare dintre cele 12 tabele.
+-- 6. Număr exact de rânduri pentru fiecare dintre cele 18 tabele.
 -- Rezultatele apar în panoul de mesaje/output al DBeaver (RAISE NOTICE).
 -- Nu sunt citite sau afișate parole ori alte valori din rânduri.
 -- Un tabel inaccesibil este semnalat fără a opri restul numărătorilor.
 DO $$
 DECLARE
-    tabel RECORD;
+    nume_tabel text;
     numar_randuri BIGINT;
 BEGIN
-    FOR tabel IN
-        SELECT n.nspname AS schema_tabelului, c.relname AS nume
-        FROM pg_class AS c
-        JOIN pg_namespace AS n ON n.oid = c.relnamespace
-        WHERE c.relkind IN ('r', 'p')
-          AND n.nspname NOT IN ('pg_catalog', 'information_schema')
-          AND c.relname = ANY (ARRAY[
-              'membri', 'antrenori', 'specializari', 'antrenori_specializari',
-              'tipuri_abonamente', 'abonamente', 'plati', 'clase_fitness',
-              'rezervari_clase', 'programari_personale', 'roluri', 'utilizatori'
-          ])
-        ORDER BY n.nspname, c.relname
-    LOOP
+    FOREACH nume_tabel IN ARRAY ARRAY[
+        'membri', 'antrenori', 'specializari', 'antrenori_specializari',
+        'tipuri_abonamente', 'abonamente', 'plati', 'clase_fitness',
+        'rezervari_clase', 'programari_personale', 'roluri', 'utilizatori',
+        'planuri_antrenament', 'exercitii_plan', 'limite_autentificare',
+        'echipamente', 'mentenanta', 'inghetari'
+    ] LOOP
+        IF NOT EXISTS (
+            SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'public' AND c.relname = nume_tabel AND c.relkind IN ('r', 'p')
+        ) THEN
+            RAISE EXCEPTION 'Lipsește tabelul public.%', nume_tabel;
+        END IF;
         BEGIN
-            EXECUTE format('SELECT count(*) FROM %I.%I',
-                           tabel.schema_tabelului, tabel.nume)
-                INTO numar_randuri;
-            RAISE NOTICE '%.%: % rânduri',
-                         tabel.schema_tabelului, tabel.nume, numar_randuri;
+            EXECUTE format('SELECT count(*) FROM public.%I', nume_tabel) INTO numar_randuri;
+            RAISE NOTICE 'public.%: % rânduri', nume_tabel, numar_randuri;
         EXCEPTION WHEN insufficient_privilege THEN
-            RAISE NOTICE '%.%: lipsesc permisiunile SELECT',
-                         tabel.schema_tabelului, tabel.nume;
+            RAISE NOTICE 'public.%: lipsesc permisiunile SELECT', nume_tabel;
         END;
     END LOOP;
 END;
 $$;
 
--- 7. Număr de rânduri fictive: valorile așteptate presupun un import complet,
+-- 7. Scriptul 03 populează doar cele 12 tabele inițiale.
+-- Număr de rânduri fictive: valorile așteptate presupun un import complet,
 -- fără coliziuni cu rânduri existente. Rulați înainte și după repetarea
 -- scriptului 03: numărătorile trebuie să rămână identice după primul import.
 SELECT 'membri' AS tabel, count(*) AS randuri_demo, 4 AS asteptat
@@ -164,5 +161,22 @@ HAVING count(r.id_rezervare) > c.capacitate;
 -- 10. Trebuie să returneze zero rânduri: conturi demo activate accidental.
 SELECT username, activ FROM public.utilizatori
 WHERE username ~ '^demo_bd2_(membru[1-4]|antrenor[1-2])$' AND activ;
+
+-- 11. Legături lipsă în traseul membru → plan → exercițiu (zero rânduri).
+SELECT 'plan fără membru' AS problema, p.id_plan AS id
+FROM public.planuri_antrenament p
+LEFT JOIN public.membri m USING (id_membru)
+WHERE m.id_membru IS NULL
+UNION ALL
+SELECT 'exercițiu fără plan', e.id_exercitiu
+FROM public.exercitii_plan e
+LEFT JOIN public.planuri_antrenament p USING (id_plan)
+WHERE p.id_plan IS NULL;
+
+-- 12. Poziții duplicate sau în afara intervalului permis (zero rânduri).
+SELECT id_plan, ordine, count(*) AS aparitii
+FROM public.exercitii_plan
+GROUP BY id_plan, ordine
+HAVING count(*) > 1 OR ordine NOT BETWEEN 1 AND 40;
 
 COMMIT;

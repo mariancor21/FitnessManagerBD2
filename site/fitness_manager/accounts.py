@@ -65,43 +65,15 @@ def account_values(form):
     return values, errors
 
 
-def insert_account(db, values, password_hash, profile_id, role, *, active):
+def insert_account(db, values, password_hash, profile_id, role, *, active, pending=False):
     db.execute('INSERT INTO public.roluri (denumire) VALUES (%s) ON CONFLICT (denumire) DO NOTHING', (role,))
-    db.execute('''INSERT INTO public.utilizatori
-        (username,email,parola_hash,id_rol,id_membru,id_antrenor,activ)
-        SELECT %s,%s,%s,id_rol,%s,%s,%s FROM public.roluri WHERE denumire=%s''',
-        (values['username'], values['email'], password_hash,
+    row = db.execute('''INSERT INTO public.utilizatori
+        (username,email,parola_hash,id_rol,id_membru,id_antrenor,activ,asteapta_email)
+        SELECT %s,%s,%s,id_rol,%s,%s,%s,%s FROM public.roluri WHERE denumire=%s
+        RETURNING id_utilizator''', (values['username'], values['email'], password_hash,
          profile_id if role == 'MEMBRU' else None,
-         profile_id if role == 'ANTRENOR' else None, active, role))
-
-
-def register_account(role):
-    if g.user is not None:
-        abort(403)
-    form = {key: request.form.get(key, '') for key in
-            ('username', 'email', 'nume', 'prenume', 'password', 'password_confirm')}
-    values, errors = account_values(form)
-    if not errors:
-        values['email'] = values['email'].lower()
-        password_hash = generate_password_hash(form['password'], method='scrypt')
-        db = get_db()
-        try:
-            with db.transaction():
-                if db.execute('''SELECT 1 FROM public.membri WHERE lower(email)=%s
-                    UNION ALL SELECT 1 FROM public.antrenori WHERE lower(email)=%s
-                    UNION ALL SELECT 1 FROM public.utilizatori WHERE lower(email)=%s LIMIT 1''',
-                              (values['email'],) * 3).fetchone() is not None:
-                    raise ValueError
-                profile = db.execute(PROFILE_SQL[role]['insert'],
-                    (values['nume'], values['prenume'], values['email'], None)).fetchone()
-                insert_account(db, values, password_hash, profile['id'], role, active=False)
-            db.commit()
-            return json_result(status=201, messages=[{'category': 'success',
-                'text': 'Cererea a fost trimisă. Te poți conecta după ce administratorul activează contul.'}])
-        except (UniqueViolation, ValueError):
-            db.rollback()
-            errors.append('Nu am putut crea contul cu aceste date. Verifică username-ul sau contactează sala dacă ai deja un profil.')
-    return json_result(status=422, messages=[{'category': 'danger', 'text': error} for error in errors])
+         profile_id if role == 'ANTRENOR' else None, active, pending, role)).fetchone()
+    return row['id_utilizator']
 
 
 @bp.get('/conturi')
@@ -129,7 +101,7 @@ def index():
         params.extend((query, query))
     where = ' WHERE ' + ' AND '.join(conditions) if conditions else ''
     page_size = 20 if request.blueprint == 'api' else 100
-    rows = get_db().execute('''SELECT u.id_utilizator, u.username, u.email, u.activ, r.denumire AS rol,
+    rows = get_db().execute('''SELECT u.id_utilizator, u.username, u.email, u.activ, u.asteapta_email, r.denumire AS rol,
         m.nume AS membru_nume, m.prenume AS membru_prenume,
         a.nume AS antrenor_nume, a.prenume AS antrenor_prenume
         FROM public.utilizatori u JOIN public.roluri r ON r.id_rol=u.id_rol
@@ -186,7 +158,7 @@ def create(role):
 @admin_required
 def edit(user_id):
     db = get_db()
-    account = db.execute('''SELECT u.id_utilizator,u.username,u.email,u.activ,u.id_membru,u.id_antrenor,
+    account = db.execute('''SELECT u.id_utilizator,u.username,u.email,u.activ,u.asteapta_email,u.id_membru,u.id_antrenor,
         r.denumire AS rol FROM public.utilizatori u JOIN public.roluri r ON r.id_rol=u.id_rol
         WHERE u.id_utilizator=%s''', (user_id,)).fetchone()
     if account is None:
@@ -198,7 +170,9 @@ def edit(user_id):
         values.update(username=request.form.get('username', '').strip(),
                       email=request.form.get('email', '').strip(), activ=request.form.get('activ') == 'da')
         email = values['email']
-        if not values['username'] or len(values['username']) > 50 or len(email) > 100 or email.count('@') != 1 or not all(email.split('@')) or any(c.isspace() for c in email):
+        if account.get('asteapta_email') and values['activ']:
+            flash('Membrul trebuie să confirme mai întâi adresa de e-mail.', 'danger')
+        elif not values['username'] or len(values['username']) > 50 or len(email) > 100 or email.count('@') != 1 or not all(email.split('@')) or any(c.isspace() for c in email):
             flash('Introdu un username și un email valide.', 'danger')
         else:
             try:
@@ -219,7 +193,7 @@ def activate(user_id):
     db = get_db()
     with db.transaction():
         account = db.execute('''UPDATE public.utilizatori u SET activ=true
-            FROM public.roluri r WHERE u.id_utilizator=%s AND r.id_rol=u.id_rol
+            FROM public.roluri r WHERE u.id_utilizator=%s AND NOT u.asteapta_email AND r.id_rol=u.id_rol
               AND ((r.denumire='MEMBRU' AND u.id_membru IS NOT NULL AND u.id_antrenor IS NULL)
                 OR (r.denumire='ANTRENOR' AND u.id_antrenor IS NOT NULL AND u.id_membru IS NULL))
             RETURNING u.id_utilizator''', (user_id,)).fetchone()

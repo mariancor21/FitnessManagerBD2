@@ -1,0 +1,322 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="960" viewBox="0 0 1700 960" role="img" aria-labelledby="titlu descriere">
+  <title id="titlu">Fitness Manager — diagrama entitate–relație</title>
+  <desc id="descriere">Schema public, 18 tabele și 18 legături FK. Multiplicitățile apar la capetele liniilor. Documentul Etapa 1 descrie textual fiecare relație.</desc>
+  <rect x="0" y="0" width="1700" height="960" fill="#f8fafb" />
+  <text x="48" y="53" font-family="Helvetica, Arial, sans-serif" font-size="33" fill="#182e42" font-weight="bold">Fitness Manager  /  Modelul relațional</text>
+  <text x="48" y="84" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#182e42">PostgreSQL  ·  schema public  ·  18 tabele  ·  18 chei externe</text>
+  <g id="abonamente--tipuri_abonamente">
+    <polyline points="294,187 385,187" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="310.0" y="178" width="16" height="18" fill="#f8fafb" />
+    <text x="318" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="342.0" y="178" width="38" height="18" fill="#f8fafb" />
+    <text x="361" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="abonamente--membri">
+    <polyline points="725,187 634,187" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="693.0" y="178" width="16" height="18" fill="#f8fafb" />
+    <text x="701" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="639.0" y="178" width="38" height="18" fill="#f8fafb" />
+    <text x="658" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="plati--abonamente">
+    <polyline points="509,248 509,322" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="501.0" y="255" width="16" height="18" fill="#f8fafb" />
+    <text x="509" y="269" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="490.0" y="297" width="38" height="18" fill="#f8fafb" />
+    <text x="509" y="311" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="planuri_antrenament--membri">
+    <polyline points="974,187 1065,187" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="990.0" y="178" width="16" height="18" fill="#f8fafb" />
+    <text x="998" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1022.0" y="178" width="38" height="18" fill="#f8fafb" />
+    <text x="1041" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="exercitii_plan--planuri_antrenament">
+    <polyline points="1314,187 1405,187" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="1330.0" y="178" width="16" height="18" fill="#f8fafb" />
+    <text x="1338" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1358.0" y="178" width="46" height="18" fill="#f8fafb" />
+    <text x="1381" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..40</text>
+  </g>
+  <g id="utilizatori--membri">
+    <polyline points="771,224 771,275 675,275 675,554 634,554" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="752.0" y="231" width="38" height="18" fill="#f8fafb" />
+    <text x="771" y="245" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..1</text>
+    <rect x="639.0" y="545" width="38" height="18" fill="#f8fafb" />
+    <text x="658" y="559" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..1</text>
+  </g>
+  <g id="programari_personale--membri">
+    <polyline points="849,224 849,463" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="841.0" y="231" width="16" height="18" fill="#f8fafb" />
+    <text x="849" y="245" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="830.0" y="438" width="38" height="18" fill="#f8fafb" />
+    <text x="849" y="452" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="rezervari_clase--membri">
+    <polyline points="929,224 929,376 1065,376" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="921.0" y="231" width="16" height="18" fill="#f8fafb" />
+    <text x="929" y="245" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1022.0" y="367" width="38" height="18" fill="#f8fafb" />
+    <text x="1041" y="381" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="utilizatori--roluri">
+    <polyline points="294,554 385,554" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="310.0" y="545" width="16" height="18" fill="#f8fafb" />
+    <text x="318" y="559" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="342.0" y="545" width="38" height="18" fill="#f8fafb" />
+    <text x="361" y="559" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="rezervari_clase--clase_fitness">
+    <polyline points="1189,567 1189,461" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="1181.0" y="542" width="16" height="18" fill="#f8fafb" />
+    <text x="1189" y="556" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1170.0" y="468" width="38" height="18" fill="#f8fafb" />
+    <text x="1189" y="482" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="programari_personale--antrenori">
+    <polyline points="849,745 849,578" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="841.0" y="720" width="16" height="18" fill="#f8fafb" />
+    <text x="849" y="734" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="830.0" y="585" width="38" height="18" fill="#f8fafb" />
+    <text x="849" y="599" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="utilizatori--antrenori">
+    <polyline points="771,745 771,641 634,641" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="752.0" y="720" width="38" height="18" fill="#f8fafb" />
+    <text x="771" y="734" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..1</text>
+    <rect x="639.0" y="632" width="38" height="18" fill="#f8fafb" />
+    <text x="658" y="646" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..1</text>
+  </g>
+  <g id="clase_fitness--antrenori">
+    <polyline points="974,799 1189,799 1189,658" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="990.0" y="790" width="16" height="18" fill="#f8fafb" />
+    <text x="998" y="804" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1170.0" y="665" width="38" height="18" fill="#f8fafb" />
+    <text x="1189" y="679" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="antrenori_specializari--antrenori">
+    <polyline points="725,799 634,799" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="693.0" y="790" width="16" height="18" fill="#f8fafb" />
+    <text x="701" y="804" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="639.0" y="790" width="38" height="18" fill="#f8fafb" />
+    <text x="658" y="804" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="antrenori_specializari--specializari">
+    <polyline points="294,799 385,799" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="310.0" y="790" width="16" height="18" fill="#f8fafb" />
+    <text x="318" y="804" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="342.0" y="790" width="38" height="18" fill="#f8fafb" />
+    <text x="361" y="804" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="inghetari--abonamente">
+    <polyline points="435,248 435,270 169,270 169,305" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="427.0" y="255" width="16" height="18" fill="#f8fafb" />
+    <text x="435" y="269" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="150.0" y="280" width="38" height="18" fill="#f8fafb" />
+    <text x="169" y="294" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="inghetari--utilizatori">
+    <polyline points="385,583 335,583 335,359 294,359" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="353.0" y="574" width="16" height="18" fill="#f8fafb" />
+    <text x="361" y="588" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="299.0" y="350" width="38" height="18" fill="#f8fafb" />
+    <text x="318" y="364" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="mentenanta--echipamente">
+    <polyline points="1314,794 1405,794" fill="none" stroke="#597587" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="1330.0" y="785" width="16" height="18" fill="#f8fafb" />
+    <text x="1338" y="799" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="1362.0" y="785" width="38" height="18" fill="#f8fafb" />
+    <text x="1381" y="799" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#182e42" text-anchor="middle" font-weight="bold">0..N</text>
+  </g>
+  <g id="tipuri_abonamente">
+    <rect x="45" y="133" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="45" y="133" width="249" height="34" fill="#174954" />
+    <text x="56" y="156" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">tipuri_abonamente</text>
+    <text x="55" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="121" y="190" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_tip</text>
+    <text x="55" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="121" y="214" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">denumire</text>
+  </g>
+  <g id="abonamente">
+    <rect x="385" y="133" width="249" height="115" fill="white" stroke="#aabec8" />
+    <rect x="385" y="133" width="249" height="34" fill="#174954" />
+    <text x="396" y="156" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">abonamente</text>
+    <text x="395" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="461" y="190" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_abonament</text>
+    <text x="395" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="461" y="214" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+    <text x="395" y="238" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="461" y="238" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_tip</text>
+  </g>
+  <g id="membri">
+    <rect x="725" y="133" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="725" y="133" width="249" height="34" fill="#174954" />
+    <text x="736" y="156" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">membri</text>
+    <text x="735" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="801" y="190" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+    <text x="735" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="801" y="214" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">email</text>
+  </g>
+  <g id="planuri_antrenament">
+    <rect x="1065" y="133" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="1065" y="133" width="249" height="34" fill="#174954" />
+    <text x="1076" y="156" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">planuri_antrenament</text>
+    <text x="1075" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1141" y="190" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_plan</text>
+    <text x="1075" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1141" y="214" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+  </g>
+  <g id="exercitii_plan">
+    <rect x="1405" y="133" width="249" height="115" fill="white" stroke="#aabec8" />
+    <rect x="1405" y="133" width="249" height="34" fill="#174954" />
+    <text x="1416" y="156" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">exercitii_plan</text>
+    <text x="1415" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1481" y="190" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_exercitiu</text>
+    <text x="1415" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1481" y="214" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_plan</text>
+    <text x="1415" y="238" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="1481" y="238" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">(id_plan, ordine)</text>
+  </g>
+  <g id="plati">
+    <rect x="385" y="322" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="385" y="322" width="249" height="34" fill="#174954" />
+    <text x="396" y="345" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">plati</text>
+    <text x="395" y="379" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="461" y="379" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_plata</text>
+    <text x="395" y="403" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="461" y="403" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_abonament</text>
+  </g>
+  <g id="rezervari_clase">
+    <rect x="1065" y="322" width="249" height="139" fill="white" stroke="#aabec8" />
+    <rect x="1065" y="322" width="249" height="34" fill="#174954" />
+    <text x="1076" y="345" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">rezervari_clase</text>
+    <text x="1075" y="379" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1141" y="379" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_rezervare</text>
+    <text x="1075" y="403" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1141" y="403" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+    <text x="1075" y="427" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1141" y="427" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_clasa</text>
+    <text x="1075" y="451" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="1141" y="451" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">(id_membru, id_clasa)</text>
+  </g>
+  <g id="roluri">
+    <rect x="45" y="500" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="45" y="500" width="249" height="34" fill="#174954" />
+    <text x="56" y="523" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">roluri</text>
+    <text x="55" y="557" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="121" y="557" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_rol</text>
+    <text x="55" y="581" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="121" y="581" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">denumire</text>
+  </g>
+  <g id="utilizatori">
+    <rect x="385" y="500" width="249" height="187" fill="white" stroke="#aabec8" />
+    <rect x="385" y="500" width="249" height="34" fill="#174954" />
+    <text x="396" y="523" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">utilizatori</text>
+    <text x="395" y="557" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="461" y="557" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_utilizator</text>
+    <text x="395" y="581" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="461" y="581" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_rol</text>
+    <text x="395" y="605" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK / UQ</text>
+    <text x="461" y="605" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+    <text x="395" y="629" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK / UQ</text>
+    <text x="461" y="629" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_antrenor</text>
+    <text x="395" y="653" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="461" y="653" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">username</text>
+    <text x="395" y="677" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="461" y="677" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">email</text>
+  </g>
+  <g id="programari_personale">
+    <rect x="725" y="463" width="249" height="115" fill="white" stroke="#aabec8" />
+    <rect x="725" y="463" width="249" height="34" fill="#174954" />
+    <text x="736" y="486" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">programari_personale</text>
+    <text x="735" y="520" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="801" y="520" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_programare</text>
+    <text x="735" y="544" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="801" y="544" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_membru</text>
+    <text x="735" y="568" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="801" y="568" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_antrenor</text>
+  </g>
+  <g id="clase_fitness">
+    <rect x="1065" y="567" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="1065" y="567" width="249" height="34" fill="#174954" />
+    <text x="1076" y="590" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">clase_fitness</text>
+    <text x="1075" y="624" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1141" y="624" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_clasa</text>
+    <text x="1075" y="648" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1141" y="648" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_antrenor</text>
+  </g>
+  <g id="specializari">
+    <rect x="45" y="745" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="45" y="745" width="249" height="34" fill="#174954" />
+    <text x="56" y="768" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">specializari</text>
+    <text x="55" y="802" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="121" y="802" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_specializare</text>
+    <text x="55" y="826" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="121" y="826" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">denumire</text>
+  </g>
+  <g id="antrenori_specializari">
+    <rect x="385" y="745" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="385" y="745" width="249" height="34" fill="#174954" />
+    <text x="396" y="768" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">antrenori_specializari</text>
+    <text x="395" y="802" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK¹ / FK</text>
+    <text x="461" y="802" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_antrenor</text>
+    <text x="395" y="826" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK¹ / FK</text>
+    <text x="461" y="826" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_specializare</text>
+  </g>
+  <g id="antrenori">
+    <rect x="725" y="745" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="725" y="745" width="249" height="34" fill="#174954" />
+    <text x="736" y="768" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">antrenori</text>
+    <text x="735" y="802" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="801" y="802" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_antrenor</text>
+    <text x="735" y="826" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">UQ</text>
+    <text x="801" y="826" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">email</text>
+  </g>
+  <g id="inghetari">
+    <rect x="45" y="305" width="249" height="115" fill="white" stroke="#aabec8" />
+    <rect x="45" y="305" width="249" height="34" fill="#174954" />
+    <text x="56" y="328" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">inghetari</text>
+    <text x="55" y="362" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="121" y="362" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_cerere</text>
+    <text x="55" y="386" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="121" y="386" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_abonament</text>
+    <text x="55" y="410" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="121" y="410" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_utilizator</text>
+  </g>
+  <g id="echipamente">
+    <rect x="1065" y="740" width="249" height="67" fill="white" stroke="#aabec8" />
+    <rect x="1065" y="740" width="249" height="34" fill="#174954" />
+    <text x="1076" y="763" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">echipamente</text>
+    <text x="1075" y="797" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1141" y="797" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_echipament</text>
+  </g>
+  <g id="mentenanta">
+    <rect x="1405" y="740" width="249" height="91" fill="white" stroke="#aabec8" />
+    <rect x="1405" y="740" width="249" height="34" fill="#174954" />
+    <text x="1416" y="763" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">mentenanta</text>
+    <text x="1415" y="797" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1481" y="797" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_interventie</text>
+    <text x="1415" y="821" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">FK</text>
+    <text x="1481" y="821" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">id_echipament</text>
+  </g>
+  <g id="limite_autentificare">
+    <rect x="1405" y="630" width="249" height="67" fill="white" stroke="#aabec8" />
+    <rect x="1405" y="630" width="249" height="34" fill="#174954" />
+    <text x="1416" y="653" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="white" font-weight="bold">limite_autentificare</text>
+    <text x="1415" y="687" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#16665f" font-weight="bold">PK</text>
+    <text x="1481" y="687" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">cheie</text>
+  </g>
+  <rect x="1380" y="322" width="275" height="268" fill="#edf4f3" stroke="#c3d6d3" />
+  <text x="1395" y="355" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#174954" font-weight="bold">Relații M:N</text>
+  <text x="1395" y="397" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#182e42" font-weight="bold">Membru ↔ clasă</text>
+  <text x="1395" y="419" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">prin rezervari_clase</text>
+  <text x="1395" y="463" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#182e42" font-weight="bold">Membru ↔ antrenor</text>
+  <text x="1395" y="485" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">prin programari_personale</text>
+  <text x="1395" y="529" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#182e42" font-weight="bold">Antrenor ↔ specializare</text>
+  <text x="1395" y="551" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#182e42">prin antrenori_specializari</text>
+  <text x="45" y="894" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#182e42">PK  cheie primară     •     FK  cheie externă     •     UQ  unicitate     •     PK¹  cele două coloane formează împreună cheia primară</text>
+  <text x="45" y="926" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#182e42">La fiecare capăt se citește numărul de rânduri asociate unui rând de la capătul opus.     1   exact unul      0..1   opțional      0..N   zero sau mai multe</text>
+</svg>

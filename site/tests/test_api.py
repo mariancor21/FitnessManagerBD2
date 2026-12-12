@@ -60,38 +60,33 @@ def registration_form():
             'password': 'test-password-123', 'password_confirm': 'test-password-123'}
 
 
-@pytest.mark.parametrize(('path', 'role', 'table', 'profiles'), [
-    ('/inscriere', 'MEMBRU', 'membri', (71, None)),
-    ('/inscriere/antrenor', 'ANTRENOR', 'antrenori', (None, 71)),
-])
-def test_public_registration_creates_an_inactive_account_without_a_session(
-    client, db, registration_form, path, role, table, profiles,
-):
-    db.execute.return_value.fetchone.side_effect = [None, {'id': 71}]
-    response = client.post('/api/v1' + path, data={
+def test_public_registration_is_member_only(client, db, registration_form, monkeypatch):
+    from fitness_manager import email_accounts
+    sender = Mock()
+    monkeypatch.setattr(email_accounts.mail_delivery, 'deliver', sender)
+    db.execute.return_value.fetchone.side_effect = [None, {'id': 71}, {'id_utilizator': 19}]
+    response = client.post('/api/v1/inscriere', data={
         **registration_form, 'role': 'ADMIN', 'activ': 'da', 'profile_id': '42',
     }, headers={'X-CSRFToken': token(client)})
-
-    assert response.status_code == 201
-    assert f'INSERT INTO public.{table} ' in db.execute.call_args_list[-3].args[0]
-    insert = db.execute.call_args_list[-1]
-    assert 'INSERT INTO public.utilizatori' in insert.args[0]
-    params = insert.args[1]
-    assert params[:2] == ('membru_nou', 'nou@example.com')
-    assert params[2].startswith('scrypt:')
-    assert params[3:] == (*profiles, False, role)
+    assert response.status_code == 202
+    insert = next(c for c in db.execute.call_args_list if 'INSERT INTO public.utilizatori' in c.args[0])
+    assert insert.args[1][:2] == ('membru_nou', 'nou@example.com')
+    assert insert.args[1][2].startswith('scrypt:')
+    assert insert.args[1][3:] == (71, None, False, True, 'MEMBRU')
+    sender.assert_called_once()
     assert client.get('/api/v1/session').json['data']['user'] is None
+    response = client.post('/api/v1/inscriere/antrenor', data=registration_form,
+                           headers={'X-CSRFToken': token(client)})
+    assert response.status_code in (401, 404)
 
 
 def test_public_registration_keeps_an_existing_profile_untouched(client, db, registration_form):
     db.execute.return_value.fetchone.return_value = {'exists': 1}
     response = client.post('/api/v1/inscriere', data=registration_form,
                            headers={'X-CSRFToken': token(client)})
-
-    assert response.status_code == 422
+    assert response.status_code == 202
     assert db.execute.call_count == 1
     assert 'lower(email)' in db.execute.call_args.args[0]
-    db.rollback.assert_called_once()
 
 
 def test_public_registration_requires_csrf(client, db, registration_form):

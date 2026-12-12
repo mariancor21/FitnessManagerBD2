@@ -3,6 +3,7 @@ from functools import wraps
 from flask import Blueprint, abort, flash, g, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from .auth_limits import limit_ip, admit
 from .db import get_db
 from .responses import render_template
 
@@ -25,7 +26,8 @@ def load_user():
     if session.get('user_id'):
         user = get_db().execute(USER_QUERY + ' WHERE u.id_utilizator = %s AND u.activ = true',
                                 (session['user_id'],)).fetchone()
-        if user and user['rol'] in ROLES and valid_profile(user):
+        if (user and user['rol'] in ROLES and valid_profile(user)
+                and session.get('version', 0) == user.get('versiune_sesiune', 0)):
             g.user = user
         else:
             session.clear()
@@ -62,9 +64,13 @@ def login():
     if g.user:
         return redirect(url_for('main.dashboard'))
     if request.method == 'POST':
-        username = request.form.get('username', '').strip()[:50]
+        limit_ip('login-ip', 60)
+        username = request.form.get('username', '').strip()
+        if len(username) > 100 or not admit('login-identitate', username.lower(), 15, 600):
+            abort(429)
         password = request.form.get('password', '')
-        user = get_db().execute(USER_QUERY + ' WHERE u.username = %s', (username,)).fetchone()
+        user = get_db().execute(USER_QUERY + ''' WHERE lower(u.username)=lower(%s) OR lower(u.email)=lower(%s)
+            ORDER BY (u.username=%s) DESC, (lower(u.username)=lower(%s)) DESC LIMIT 1''', (username,) * 4).fetchone()
         stored = user['parola_hash'] if user else ''
         supported = stored.startswith(('scrypt:', 'pbkdf2:'))
         try:
@@ -74,6 +80,7 @@ def login():
         if matches and supported and user and user['activ'] and user['rol'] in ROLES and valid_profile(user):
             session.clear()
             session['user_id'] = user['id_utilizator']
+            session['version'] = user.get('versiune_sesiune', 0)
             session.permanent = True
             return redirect(url_for('main.dashboard'))
         flash('Nume de utilizator sau parolă incorectă ori cont indisponibil.', 'danger')

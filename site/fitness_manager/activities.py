@@ -105,10 +105,12 @@ def member_available(db, member_id, start, end, *, class_id=0):
         AND data_ora_start+durata_minute*interval '1 minute'>%s
         UNION ALL SELECT 1 FROM public.rezervari_clase r JOIN public.clase_fitness c ON c.id_clasa=r.id_clasa
         WHERE r.id_membru=%s AND r.status='CONFIRMATA' AND c.id_clasa<>%s AND c.data_ora_start<%s
-        AND c.data_ora_start+c.durata_minute*interval '1 minute'>%s LIMIT 1''',
-        (member_id, end, start, member_id, class_id, end, start)).fetchone()
+        AND c.data_ora_start+c.durata_minute*interval '1 minute'>%s
+        UNION ALL SELECT 1 FROM public.inghetari f JOIN public.abonamente a USING(id_abonament)
+        WHERE a.id_membru=%s AND f.inceput<%s AND f.sfarsit>%s LIMIT 1''',
+        (member_id, end, start, member_id, class_id, end, start, member_id, end, start)).fetchone()
     if conflict:
-        raise ValueError('Membrul are deja o rezervare sau o programare în acest interval.')
+        raise ValueError('Interval indisponibil: membrul are o activitate sau un abonament înghețat.')
 
 
 @bp.get('/clase')

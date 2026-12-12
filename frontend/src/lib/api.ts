@@ -48,15 +48,9 @@ export async function api<T>(
   }
   const result: Result<T> = await response
     .json()
-    .catch(() => ({
-      data: {},
-      messages: [
-        {
-          category: "danger",
-          text: "Răspuns neașteptat de la server. Reîncarcă pagina.",
-        },
-      ],
-    }));
+    .catch(() => { throw new ApiError("Răspuns neașteptat de la server. Reîncarcă pagina.", response.status); });
+  if (!result || !Array.isArray(result.messages) || !result.data)
+    throw new ApiError("Răspuns neașteptat de la server.", response.status);
   if (!response.ok) {
     if (response.status === 401)
       window.dispatchEvent(new Event("fm-session-expired"));

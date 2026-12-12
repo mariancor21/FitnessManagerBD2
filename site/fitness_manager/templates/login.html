@@ -12,10 +12,10 @@
     <form method="post" id="login-form" {% if not show_form %}hidden{% endif %}>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="profil" value="{{ preference }}" id="visual-role">
       <p class="login-preference" aria-live="polite" id="login-preference">{{ {'ADMIN':'Spațiul administratorului','ANTRENOR':'Spațiul antrenorului','MEMBRU':'Spațiul membrului'}.get(preference,'Autentificare securizată') }}</p>
-      <label class="form-label" for="username">Nume de utilizator</label><input class="form-control mb-3" id="username" name="username" autocomplete="username" required maxlength="50">
+      <label class="form-label" for="username">Nume de utilizator sau e-mail</label><input class="form-control mb-3" id="username" name="username" autocomplete="username" required maxlength="100">
       <label class="form-label" for="password">Parolă</label><div class="input-group mb-4"><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required><button class="btn btn-outline-secondary" type="button" data-toggle-password aria-controls="password" aria-pressed="false">Arată</button></div><button class="btn btn-primary w-100" type="submit">Autentificare →</button>
     </form>
-    <p class="login-help">Selecția personalizează formularul. Accesul este stabilit de rolul real al contului. Pentru un cont nou, contactează administratorul.</p>
+    <p class="login-help">Selecția personalizează formularul. Accesul este stabilit de rolul real al contului. <a href="/interfata/#/inscriere">Creează cont de membru</a> · <a href="/interfata/#/resetare/solicita">Am uitat parola</a> · <a href="/interfata/#/confirmare/solicita">Verifică adresa de e-mail</a></p>
   </div></section>
 </div>
 {% endblock %}

@@ -1,5 +1,7 @@
 # Publicare FitnessManagerBD2 pe Render și Neon
 
+Pentru producția existentă, utilizatorul a confirmat aplicarea migrării 06. Urmează [publicarea extensiei 07](EXTENSII_07.md). Configurarea e-mailului este descrisă în [ghidului pentru conturi și e-mail](CONTURI_SI_EMAIL.md).
+
 Un singur **Web Service** Render rulează Flask cu Gunicorn. Flask servește build-ul React la `/interfata/`, API-ul la `/api/v1/` și păstrează paginile clasice, inclusiv `/autentificare`. Folosește `https://<serviciu>.onrender.com/interfata/` ca adresă de prezentare. React folosește rute cu hash, de exemplu `/interfata/#/calendar`. Browserul trimite cookie-ul și antetul CSRF către același origin. În producție nu sunt necesare CORS, un proxy Vite sau reguli SPA de rescriere. Proxy-ul din Vite rămâne pentru dezvoltare.
 
 ## 1. Pregătește baza Neon și administratorul
@@ -22,7 +24,7 @@ site/.venv/bin/python -m pip install -r site/requirements.txt
 )
 ```
 
-Confirmă numele serverului și al bazei afișate de script. Schema de bază, indexurile și tabelele pentru planuri de antrenament se aplică într-o singură tranzacție. Scriptul refuză o schemă `public` care conține deja relații și nu folosește popularea `03_date_test.sql` sau datele locale. În Neon SQL Editor poți confirma inițializarea cu `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';` Rezultatul așteptat este **14**.
+Confirmă numele serverului și al bazei afișate de script. Schema de bază, indexurile, planurile de antrenament, verificarea e-mailului și extensia 07 se aplică într-o singură tranzacție. Scriptul refuză o schemă `public` care conține deja relații și nu folosește popularea `03_date_test.sql` sau datele locale. În Neon SQL Editor poți confirma inițializarea cu `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';` Rezultatul așteptat după 07 este **18**.
 
 Comanda `create-user` cere parola de două ori, cu tastarea ascunsă, apoi confirmarea scrierii. Folosește o parolă unică, aleatorie, de minimum 16 caractere și păstreaz-o într-un manager de parole. Aplicația stochează hash-ul scrypt. Variabilele din bloc există numai în acel subshell, iar cheia folosită de CLI poate fi diferită de cea generată în Render. Dacă schema a fost creată dar comanda pentru ADMIN a eșuat, repetă blocul cu doar comanda `flask ... create-user`, după ce verifici dacă există deja contul.
 
@@ -40,7 +42,7 @@ Repository-ul are fișiere ale aplicației încă neadăugate. Verifică și inc
 După ce examinezi fișierele, din rădăcina repository-ului:
 
 ```sh
-git add -- .gitignore AGENTS.md README.md 'Porneste Fitness Manager.command' frontend site database docs render.yaml
+git add -- .gitignore AGENTS.md README.md 'Porneste Fitness Manager.command' frontend site database docs integrations render.yaml
 git diff --cached --name-status
 git diff --cached --check
 git diff --cached

@@ -18,7 +18,7 @@
         <tr>
           <td><strong>{{ account.username }}</strong></td><td>{{ account.email }}</td><td>{{ account.rol }}</td>
           <td>{% if account.membru_nume %}{{ account.membru_nume }} {{ account.membru_prenume }}{% elif account.antrenor_nume %}{{ account.antrenor_nume }} {{ account.antrenor_prenume }}{% else %}—{% endif %}</td>
-          <td><span class="state-badge {{ 'state-active' if account.activ else 'state-muted' }}">{{ 'Activ' if account.activ else 'Inactiv' }}</span>{% if account.rol in ['MEMBRU','ANTRENOR'] %}<a class="d-block text-link mt-2" href="{{ url_for('accounts.edit',user_id=account.id_utilizator) }}">Administrează</a>{% endif %}</td>
+          <td><span class="state-badge {{ 'state-active' if account.activ else 'state-muted' }}">{{ 'Activ' if account.activ else ('Așteaptă confirmarea e-mailului' if account.asteapta_email else 'Inactiv') }}</span>{% if account.rol in ['MEMBRU','ANTRENOR'] %}<a class="d-block text-link mt-2" href="{{ url_for('accounts.edit',user_id=account.id_utilizator) }}">Administrează</a>{% endif %}</td>
         </tr>
         {% else %}<tr><td colspan="5" class="empty-state">Nu există conturi înregistrate.</td></tr>{% endfor %}
       </tbody>

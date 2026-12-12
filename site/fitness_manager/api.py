@@ -11,7 +11,7 @@ from flask import Blueprint, abort, g, get_flashed_messages, request, send_from_
 from psycopg.errors import UniqueViolation
 from flask_wtf.csrf import CSRFError, generate_csrf
 
-from . import accounts, activities, auth, finance, staff, subscriptions, views, workouts
+from . import email_accounts, accounts, activities, auth, finance, staff, subscriptions, views, workouts
 from .auth import admin_required, login_required, roles_required
 from .db import get_db
 from .responses import json_result
@@ -388,10 +388,13 @@ routes = [
 ]
 for index, (rule, view, methods) in enumerate(routes):
     bp.add_url_rule(rule, endpoint=f'adapter_{index}', view_func=view, methods=methods)
-bp.add_url_rule('/inscriere', view_func=accounts.register_account, methods=['POST'],
-                defaults={'role': 'MEMBRU'})
-bp.add_url_rule('/inscriere/antrenor', view_func=accounts.register_account, methods=['POST'],
-                defaults={'role': 'ANTRENOR'})
+bp.add_url_rule('/inscriere', view_func=email_accounts.register_member, methods=['POST'])
+for purpose in ('confirmare', 'resetare'):
+    bp.add_url_rule('/' + purpose + '/solicita', view_func=email_accounts.request_link,
+                    defaults={'purpose': purpose}, methods=['POST'])
+    bp.add_url_rule('/' + purpose, view_func=email_accounts.consume,
+                    defaults={'purpose': purpose}, methods=['POST'])
+
 
 def register(app):
     app.register_blueprint(bp)
@@ -399,7 +402,7 @@ def register(app):
     @app.before_request
     def require_api_session():
         if request.path.startswith('/api/v1/') and request.endpoint not in {
-            'api.current_session', 'api.adapter_0', 'api.register_account'
+            'api.current_session', 'api.adapter_0', 'api.register_member', 'api.request_link', 'api.consume'
         } and g.user is None:
             return json_result(status=401, messages=[{'category': 'danger', 'text': 'Sesiunea a expirat. Autentifică-te din nou.'}])
 
@@ -424,7 +427,7 @@ def register(app):
     for code, message in [(400, 'Cerere invalidă.'), (401, 'Autentificare necesară.'),
                           (403, 'Nu ai permisiunea de a accesa această pagină.'),
                           (404, 'Pagina sau înregistrarea nu există.'), (405, 'Metodă nepermisă.'),
-                          (413, 'Formularul este prea mare.')]:
+                          (503, 'Serviciul de e-mail este momentan indisponibil.'), (429, 'Prea multe cereri. Încearcă din nou peste zece minute.'), (413, 'Formularul este prea mare.')]:
         def handler(error, message=message):
             if request.path.startswith('/api/v1/'):
                 return json_result(status=error.code, messages=[{'category': 'danger', 'text': message}])

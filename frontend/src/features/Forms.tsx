@@ -252,7 +252,7 @@ function definition(
       field("username", "Nume de utilizator"),
       field("email", "Email", "email"),
       ...(editing
-        ? [{ name: "activ", label: "Cont activ", type: "checkbox" }]
+        ? (data.values?.asteapta_email ? [] : [{ name: "activ", label: "Cont activ", type: "checkbox" }])
         : [
             {
               name: "profile_id",
@@ -277,7 +277,7 @@ function definition(
           ]),
     ],
     note: editing
-      ? "Poți activa sau dezactiva contul. Parola existentă nu este afișată."
+      ? (data.values?.asteapta_email ? "Membrul își activează contul prin linkul primit pe e-mail." : "Poți activa sau dezactiva contul.")
       : "Contul poate fi folosit imediat pentru autentificare. Dacă alegi un profil existent, câmpurile pentru profil nou nu sunt folosite.",
   };
 }

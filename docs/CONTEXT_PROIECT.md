@@ -1,6 +1,34 @@
 # Context de continuare — FitnessManagerBD2
 
-Ultima actualizare: 4 noiembrie 2026. Acesta este un rezumat al deciziilor și stării proiectului, nu o copie integrală a conversației. Verifică fișierele și rezultatele curente înainte de modificări.
+Ultima actualizare: 12 decembrie 2026. Acesta este un rezumat al deciziilor și stării proiectului, nu o copie integrală a conversației. Verifică fișierele și rezultatele curente înainte de modificări.
+
+## Extensia 07 — 12 decembrie 2026
+
+Versiunea locală conține 18 tabele și 18 FK. Inventarul urmărește cantitățile și mentenanța. Membrul poate activa singur 1–5 zile de freeze din profil, implicit azi pentru o zi. Vechimea pornește din înscriere, iar durata abonamentelor cu plată exclude prelungirile. ADMIN vede istoricul și ANTRENOR poate consulta inventarul. Word, PowerPoint și diagrama ER prezintă schema de după 07. [Implementare, limite și publicare](EXTENSII_07.md).
+
+Conform titularului, Neon production are deja migrarea 06 și Render are variabilele de e-mail. Verificarea pentru 07 a folosit doar clustere temporare și un expeditor simulat. Au trecut 358 de teste Flask, 20 React, 10 de integrare și build-ul React. Rezultatele etapelor anterioare descriu versiunile de la datele respective.
+
+## Înscriere publică și verificarea e-mailului — 11 decembrie 2026
+
+Versiunea locală oferă înregistrare publică exclusiv ca MEMBRU, confirmarea și retrimiterea prin e-mail, autentificare prin e-mail sau username și resetarea parolei. Conturile administrate își păstrează accesul. Pentru recuperare prin e-mail, titularul unei adrese istorice o verifică folosind parola existentă. Migrarea 06 adaugă starea de verificare și un tabel tehnic pentru limitele de cereri. Documentația academică de mai jos descrie versiunea cu cele 14 tabele de domeniu.
+
+Au trecut 358 de teste Flask cu baza simulată, 18 teste React și 6 teste de integrare pe PostgreSQL 17.11 temporar. Build-ul de producție React a trecut. În Firefox s-au verificat înscrierea, confirmarea, loginul prin e-mail, recuperarea și loginul prin username cu noua parolă, cu transportul de e-mail simulat. Contractul Google a fost executat în Node cu serviciile Apps Script simulate. Furnizorii, credențialele și livrarea în inbox se verifică după aprobarea configurării online. [Instrucțiuni, limite și ordinea publicării](CONTURI_SI_EMAIL.md).
+
+## Etapa academică 1 — 10 decembrie 2026
+
+[Modelul bazei de date](ETAPA_1_MODELARE.md) și [diagrama ER](model_relational.svg) corespund celor 14 tabele și 15 FK din scripturile 01 și 05. Verificatorul 04 acoperă toate tabelele. Executate pe un cluster PostgreSQL 17.11 izolat: verificatorul, cele patru exemple SQL și 21 de cereri GET prin Flask. Suita unitară Flask a trecut cu 359 de teste. Schema aplicației nu a necesitat modificări.
+
+## Etapa academică 4 — 10 decembrie 2026
+
+Benchmark PostgreSQL 17.11 finalizat pe două interogări extrase din API. Clusterul temporar folosește exclusiv date fictive. Indexul candidat pentru plăți există doar în experiment. [Raportul academic](ETAPA_4_PERFORMANTA.md) include metodologia și comenzile, iar [fișierul de dovezi](dovezi/etapa4_planuri.json) păstrează măsurătorile. Testele de regresie au trecut: 359 Flask cu baza simulată și 15 React cu API simulat.
+
+## Etapa academică 6 — 10 decembrie 2026
+
+[Documentația Word](Fitness_Manager_BDII.docx) și [prezentarea PowerPoint cu 12 slide-uri](Fitness_Manager_BDII.pptx) includ diagrama celor 14 tabele, rezultatele SQL, măsurătorile arhivate și trei capturi din Firefox. [Scenariul de susținere](SCENARIU_PREZENTARE.md) descrie pregătirea și pașii verificați cu [programul pentru demonstrația temporară](demonstratie_temporara.py).
+
+Au trecut 359 de teste Flask cu baza simulată și 15 teste React. Într-o clonă curată a versiunii publice `0db3222` au fost verificate instalarea, build-ul și servirea interfeței React prin Flask. Pe PostgreSQL temporar cu date fictive au fost confirmate cele trei autentificări, CRUD-ul unui plan, rezervarea unei clase, programarea personală, raportul și cele două exporturi CSV. Scrierile au fost verificate prin API. În baza locală existentă, citită în regim READ ONLY, nu exista o clasă viitoare cu loc liber. Pagina publică Render a răspuns HTTP 200. Autentificările și disponibilitatea datelor din Neon pentru demonstrație rămân neverificate. Materialele noi sunt disponibile în pachetul local. Cele două limite React privind răspunsul API invalid și data din calendar sunt descrise separat în scenariu.
+
+Secțiunile din noiembrie redau starea istorică a etapelor respective.
 
 ## Scop și decizii
 

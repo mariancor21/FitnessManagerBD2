@@ -26,6 +26,9 @@ def create_app(test_config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
         MAX_CONTENT_LENGTH=64 * 1024,
     )
+    for key in ('PUBLIC_ORIGIN', 'MAIL_PROVIDER', 'MAIL_FROM', 'RESEND_API_KEY',
+                'APPS_SCRIPT_URL', 'MAIL_SIGNING_SECRET'):
+        app.config[key] = os.getenv(key, '')
     if test_config:
         app.config.update(test_config)
     if not app.config['SECRET_KEY'] or len(app.config['SECRET_KEY']) < 32:
@@ -73,5 +76,7 @@ def create_app(test_config=None):
                           (404, 'Pagina sau înregistrarea nu există.')]:
         app.register_error_handler(code, lambda error, message=message: (render_template('error.html', message=message), error.code))
     from . import api
+    from . import extensions_api
+    app.register_blueprint(extensions_api.bp)
     api.register(app)
     return app
